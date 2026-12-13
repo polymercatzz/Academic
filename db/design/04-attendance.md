@@ -189,7 +189,7 @@ backend ดึงวันหยุดจาก API ของ B ฐานข้�
 
 ## 5. กฎทางธุรกิจ (ใช้ constraint ไม่ได้)
 
-1. เช็คชื่อได้เฉพาะครูใน `timetable_entry_teacher` ของคาบนั้น (รวมครูร่วมสอน)
+1. เช็คชื่อได้เฉพาะครูใน `timetable_entry_teacher` ของคาบนั้น (รวมครูร่วมสอน) เทียบ `employee_id` ของผู้ใช้ที่ล็อกอินตามกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
 2. เช็คชื่อหรือแก้ได้เฉพาะเมื่อ `class_subject.grading_status` เป็น `no_structure` หรือ `draft` หลังส่งผลต้องใช้คำขอปลดล็อก
 3. `class_date` ต้องอยู่ในภาคเรียนของห้องเรียนที่สอน ไม่ใช่วันหยุด ไม่เกินวันนี้ และ `ISODOW(class_date)` ต้องเท่ากับ `timetable_entry.day_of_week`
 4. `timetable_entry` ต้องเป็นของฉบับที่เผยแพร่อยู่ในวันที่ `class_date`

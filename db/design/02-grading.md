@@ -504,7 +504,7 @@ erDiagram
 
 1. ผลรวม `assessment_category.weight_percent` ของ 1 ห้องเรียนที่สอน = 100 และผลรวม `assessment_item.weight_percent` ในหมวด = weight ของหมวด จึงจะเปลี่ยนจาก `no_structure` เป็น `draft` ได้
 2. `student_score.score` ไม่เกิน `assessment_item.max_score` และนักเรียนต้องอยู่ในห้องนั้น (`registry.student_class_history` ที่ช่วงวันที่ครอบคลุมภาคเรียน)
-3. **ผู้กรอกและแก้คะแนน** ต้องเป็นครูใน `class_subject_teacher` ของห้องนั้น ทั้งครูหลักและครูร่วมสอน ([ขอบเขต 1](01-curriculum.md#class_subject_teacher--ครูผู้สอนของห้องเรียนที่สอน)) หรือ `teaching_group.advisor_id` สำหรับชุมนุม ฝ่ายวิชาการดูได้แต่แก้ไม่ได้ ([ADR 0001](../../docs/adr/grading/0001-academic-view-only-and-return.md))
+3. **ผู้กรอกและแก้คะแนน** ต้องเป็นครูใน `class_subject_teacher` ของห้องนั้น เทียบด้วย `employee_id` ของผู้ใช้ที่ล็อกอินตามกฎข้อ 8 ของ[ขอบเขต 0](00-core.md) ทั้งครูหลักและครูร่วมสอน ([ขอบเขต 1](01-curriculum.md#class_subject_teacher--ครูผู้สอนของห้องเรียนที่สอน)) หรือ `teaching_group.advisor_id` สำหรับชุมนุม ฝ่ายวิชาการดูได้แต่แก้ไม่ได้ ([ADR 0001](../../docs/adr/grading/0001-academic-view-only-and-return.md))
 4. **ผู้ส่งผลและผู้ขอปลดล็อก** ต้องเป็นครูหลัก (`is_primary`) หรือครูที่ปรึกษาชุมนุม
 5. แก้ข้อมูลของหน่วยส่งผลได้เฉพาะเมื่อ `grading_status` เป็น `no_structure` หรือ `draft`
 6. การเปลี่ยนสถานะ: ส่งผล → `pending` · อนุมัติ → `approved` · ตีกลับ หรืออนุมัติคำขอปลดล็อก → `draft` ทุกครั้งต้องสร้างหรือปิด `grade_submission` ใน transaction เดียวกัน

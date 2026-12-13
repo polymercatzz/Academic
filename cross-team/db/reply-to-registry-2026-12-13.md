@@ -25,17 +25,17 @@
 | ฟิลด์ | ชนิด | คีย์ | คำอธิบาย |
 |---|---|---|---|
 | teacher_learning_area_id | INTEGER | PK | |
-| user_id | INTEGER | FK → `registry.app_user` | ครู |
+| employee_id | INTEGER | FK → `registry.employee` | ครู |
 | learning_area_id | INTEGER | FK → `academic.learning_area` | กลุ่มสาระ |
 | is_head | BOOLEAN | | หัวหน้ากลุ่มสาระหรือไม่ |
-| | | UK (`user_id`, `learning_area_id`) | ครูคนเดียวสังกัดได้หลายกลุ่มสาระ |
+| | | UK (`employee_id`, `learning_area_id`) | ครูคนเดียวสังกัดได้หลายกลุ่มสาระ |
 | | | UK (`learning_area_id`) WHERE `is_head` | กลุ่มสาระหนึ่งมีหัวหน้าได้คนเดียว |
 
 ถ้าระบบของทีม B หรือ C ต้องรู้กลุ่มสาระของครู ให้เรียก API ของทีม A
 
 ### N-1 · ตารางของ Registry ที่ทีม A มี FK ชี้ไป
 
-ทีม A ขอสิทธิ์ `REFERENCES` บน 9 ตารางนี้ คอลัมน์ทุกตัวเป็น `INTEGER` และใช้ `ON DELETE RESTRICT`
+ทีม A ขอสิทธิ์ `REFERENCES` บน 10 ตารางนี้ · ตารางที่ 10 `employee` เพิ่มหลังทีม B ตอบว่าให้อ้างครูด้วย `employee_id` คอลัมน์ทุกตัวเป็น `INTEGER` และใช้ `ON DELETE RESTRICT`
 
 | ตารางของ Registry | คอลัมน์ที่ชี้ไป | จำนวน FK | ตัวอย่างคอลัมน์ของทีม A |
 |---|---|---|---|
@@ -47,9 +47,10 @@
 | `classroom` | `classroom_id` | 1 | `class_subject.classroom_id` |
 | `student` | `student_id` | 8 | `student_score.student_id`, `student_subject_result.student_id`, `attendance_record.student_id` |
 | `school_room` | `school_room_id` | 4 | `timetable_entry.school_room_id`, `room_unavailability.school_room_id` |
-| `app_user` | `user_id` | 32 | ครูผู้สอน ผู้บันทึก ผู้อนุมัติ เช่น `class_subject_teacher.user_id`, `grade_submission.reviewer_id` |
+| `employee` | `employee_id` | 8 | ครูในฐานะบุคลากร เช่น `class_subject_teacher.employee_id`, `timetable_entry_teacher.employee_id`, `teacher_learning_area.employee_id` |
+| `app_user` | `user_id` | 24 | ผู้กระทำ เช่น `grade_submission.reviewer_id`, `attendance_session.checked_by`, `notification.recipient_user_id` |
 
-ตารางที่ทีม A อ่านผ่าน API อย่างเดียว ไม่มี FK ชี้ไป ได้แก่ `student_class_history`, `classroom_homeroom_teacher`, `school_calendar`, `employee`, `job_detail`, `position`, `permission`, `user_permission`
+ตารางที่ทีม A อ่านผ่าน API อย่างเดียว ไม่มี FK ชี้ไป ได้แก่ `student_class_history`, `classroom_homeroom_teacher`, `school_calendar`, `job_detail`, `position`, `permission`, `user_permission`
 
 ### N-2 · `ON DELETE RESTRICT`
 
@@ -74,7 +75,7 @@
 - `db/design/00-core.md` ถึง `05-reports.md` data dictionary แยกตามขอบเขต
 - `db/er/` รูป ER
 
-ตารางในหัวข้อ N-1 คือรายการ FK ทั้งหมดที่ชี้มาที่ Registry ใช้เทียบชื่อและชนิดได้เลย
+ตารางในหัวข้อ N-1 คือรายการ FK ทั้งหมดที่ชี้มาที่ Registry ใช้เทียบชื่อและชนิดได้เลย · data dictionary รวม 50 ตารางของทีม A อยู่ใน [data-dict-academic.md](data-dict-academic.md)
 
 ## 3. คำถามกลับถึงทีม B
 
@@ -90,3 +91,4 @@
    - ข้อมูลครู ได้แก่ ชื่อ และ `work_status`
    - ห้องกายภาพ
 3. ข้อมูลที่เปลี่ยนไม่บ่อย เช่น ภาคเรียน ห้องเรียน และรายชื่อห้อง ทีม A จะเก็บใน cache ของตัวเอง ทีม B มีวิธีแจ้งเมื่อข้อมูลเปลี่ยนไหม เช่น webhook หรือ event ถ้าไม่มี ทีม A จะตั้งเวลาหมดอายุของ cache เอง
+4. ขอให้ Token มี claim `employee_id` ของผู้ใช้ด้วย ทีม A ใช้เทียบว่าผู้ใช้ที่ล็อกอินเป็นครูของห้องหรือคาบนั้น

@@ -4,6 +4,8 @@
 >
 > **ฉบับที่ 2 (2026-11-11):** ตัด `room` ออก ใช้ `registry.school_room` ของ Team B (B เพิ่ม `room_type`, `max_classes`, `short_name` และขอเพิ่ม `room_code`, `is_active`) · FK `room_id` ทุกตัวเปลี่ยนเป็น `school_room_id` · ห้องประจำใช้ `registry.classroom.school_room_id` แทน `classroom.home_room_id` · `unavailability_deadline` ย้ายไป `semester_setting` ([ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน)) · ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
+> **ฉบับที่ 3 (2026-12-13):** คอลัมน์ครู 5 ตารางคือ `teacher_subject` `locked_activity_teacher` `teacher_condition` `timetable_entry_teacher` และ `teacher_unavailability` เปลี่ยนจาก `user_id` เป็น `employee_id` อ้าง `registry.employee` · ผู้กระทำยังอ้าง `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
+
 วิชาที่ครูสอนได้ ฉบับตารางสอน โครงสร้างเวลาของแต่ละช่วงชั้น กิจกรรมล็อกเวลา เงื่อนไขการจัด คาบที่จัด เวลาไม่ว่างของครู คำร้องขอเปลี่ยนการจัด ประวัติ และการแจ้งเตือน ศัพท์ทั้งหมดใช้ตาม [timetable/GLOSSARY.md](../../term1/prototype/timetable/GLOSSARY.md)
 
 ข้อตัดสินใจเดิมที่ฐานข้อมูลต้องรองรับ
@@ -40,7 +42,7 @@
 erDiagram
     registry_school_room |o--o{ registry_classroom : "ห้องประจำ"
     registry_semester ||--o| semester_setting : "วันปิดรับเวลาไม่ว่าง"
-    registry_app_user ||--o{ teacher_subject : "สอนได้"
+    registry_employee ||--o{ teacher_subject : "สอนได้"
     subject ||--o{ teacher_subject : "สอนได้โดย"
 
     registry_semester ||--o{ timetable_version : "มีหลายฉบับ"
@@ -64,7 +66,7 @@ erDiagram
     timetable_entry ||--o{ timetable_entry_teacher : "ครูผู้สอน"
 
     registry_semester ||--o{ teacher_unavailability : "ภาคเรียน"
-    registry_app_user ||--o{ teacher_unavailability : "ไม่ว่าง"
+    registry_employee ||--o{ teacher_unavailability : "ไม่ว่าง"
     timetable_entry ||--o{ schedule_change_request : "ขอเปลี่ยน"
     timetable_version |o--o{ schedule_change_request : "ฉบับใหม่ที่ได้"
     timetable_version ||--o{ timetable_history : "ประวัติ"
@@ -82,7 +84,7 @@ erDiagram
         BOOLEAN is_active "B เพิ่ม"
     }
     teacher_subject {
-        INTEGER user_id PK,FK
+        INTEGER employee_id PK,FK
         INTEGER subject_id PK,FK
     }
     timetable_version {
@@ -132,11 +134,11 @@ erDiagram
     }
     locked_activity_teacher {
         INTEGER locked_activity_id PK,FK
-        INTEGER user_id PK,FK
+        INTEGER employee_id PK,FK
     }
     teacher_condition {
         INTEGER timetable_version_id PK,FK
-        INTEGER user_id PK,FK
+        INTEGER employee_id PK,FK
         SMALLINT max_per_day
         SMALLINT max_consecutive
         SMALLINT max_per_week
@@ -179,12 +181,12 @@ erDiagram
     }
     timetable_entry_teacher {
         BIGINT timetable_entry_id PK,FK
-        INTEGER user_id PK,FK
+        INTEGER employee_id PK,FK
     }
     teacher_unavailability {
         INTEGER teacher_unavailability_id PK
         INTEGER semester_id FK
-        INTEGER user_id FK
+        INTEGER employee_id FK
         SMALLINT day_of_week
         TIME start_time
         TIME end_time
@@ -280,7 +282,7 @@ erDiagram
 
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
-| user_id | INTEGER | PK, FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | PK, FK → registry.employee | N | ครู |
 | subject_id | INTEGER | PK, FK → subject | N | รายวิชาที่สอนได้ |
 
 ใช้เป็นตัวเลือกตอนมอบหมายสอน (ขอบเขต 1) และแสดงในหน้าโปรไฟล์ครู · ฉบับที่ 1 กำกับว่า "(งานบุคคล)" แต่ Team B ไม่มีข้อมูลนี้ และอ้าง `subject` ของเรา จึงเป็นตารางของเรา
@@ -373,7 +375,7 @@ erDiagram
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
 | locked_activity_id | INTEGER | PK, FK → locked_activity | N | กิจกรรม |
-| user_id | INTEGER | PK, FK → registry.app_user | N | ครู (ใช้เมื่อ `staff_mode = 'teachers'`) |
+| employee_id | INTEGER | PK, FK → registry.employee | N | ครู (ใช้เมื่อ `staff_mode = 'teachers'`) |
 
 ### 3.3 เงื่อนไขการจัด
 
@@ -384,7 +386,7 @@ erDiagram
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
 | timetable_version_id | INTEGER | PK, FK → timetable_version | N | ฉบับ |
-| user_id | INTEGER | PK, FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | PK, FK → registry.employee | N | ครู |
 | max_per_day | SMALLINT | | Y | NULL = ใช้ค่ามาตรฐานของฉบับ |
 | max_consecutive | SMALLINT | | Y | |
 | max_per_week | SMALLINT | | Y | |
@@ -455,7 +457,7 @@ erDiagram
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
 | timetable_entry_id | BIGINT | PK, FK → timetable_entry | N | คาบ |
-| user_id | INTEGER | PK, FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | PK, FK → registry.employee | N | ครู |
 
 คัดลอกจาก `class_subject_teacher` ตอนวางคาบ ไม่ได้ดึงสด เพราะฉบับเผยแพร่ต้องไม่เปลี่ยนเมื่อการมอบหมายสอนเปลี่ยนภายหลัง (ADR 0001) ฉบับร่างที่คัดลอกใหม่จะได้ครูชุดล่าสุด
 
@@ -467,7 +469,7 @@ erDiagram
 |---|---|---|---|---|
 | teacher_unavailability_id | INTEGER | PK | N | รหัส |
 | semester_id | INTEGER | FK → registry.semester | N | ภาคเรียน |
-| user_id | INTEGER | FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | FK → registry.employee | N | ครู |
 | day_of_week | SMALLINT | | N | วัน |
 | start_time | TIME | | N | เวลาเริ่ม |
 | end_time | TIME | | N | เวลาจบ |

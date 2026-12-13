@@ -4,7 +4,7 @@
 >
 > **ฉบับที่ 2 (2026-11-11):** ระดับชั้น ห้องเรียน ภาคเรียน นักเรียน และผู้ใช้ เปลี่ยนไปอ้างตารางของ Team B (`registry.*`) ตาม [cross-team.md](../../cross-team/db/cross-team.md) · ห้องรู้แผนการเรียนจาก `registry.classroom.study_program_id` ของ B แทน `classroom.study_plan_id` เดิม จึงเพิ่ม `study_plan.study_program_id` · `curriculum.education_level` เปลี่ยนเป็น `education_stage_id` · `subject` และ `curriculum_credit_requirement` เป็นข้อมูลที่ B ใช้ออก ปพ.1 และตัดสินจบ
 >
-> **ฉบับที่ 3 (2026-12-13):** `curriculum.start_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+> **ฉบับที่ 3 (2026-12-13):** `curriculum.start_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md) · `class_subject_teacher` และ `teaching_group.advisor_id` อ้าง `registry.employee` แทน `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
 
 รายวิชา หลักสูตร แผนการเรียน และสิ่งที่ได้จากการนำแผนไปใช้กับห้องในแต่ละภาค คือ **ห้องเรียนที่สอน** กับครูผู้สอน รวมถึงชุมนุม ขอบเขตนี้เป็นจุดเริ่มของทั้งการบันทึกคะแนน (ขอบเขต 2) และตารางสอน (ขอบเขต 3)
 
@@ -48,11 +48,11 @@ erDiagram
     registry_classroom ||--o{ class_subject : "ห้อง / ภาค"
     registry_semester ||--o{ class_subject : "ห้อง / ภาค"
     class_subject ||--|{ class_subject_teacher : "ครูผู้สอน"
-    registry_app_user ||--o{ class_subject_teacher : "สอน"
+    registry_employee ||--o{ class_subject_teacher : "สอน"
 
     registry_semester ||--o{ teaching_group : "เปิดชุมนุม"
     subject |o--o{ teaching_group : "นับเป็นวิชา"
-    registry_app_user ||--o{ teaching_group : "ครูที่ปรึกษา"
+    registry_employee ||--o{ teaching_group : "ครูที่ปรึกษา"
     teaching_group ||--o{ student_enrollment : "สมาชิก"
     registry_student ||--o{ student_enrollment : "สมัคร"
 
@@ -130,14 +130,14 @@ erDiagram
     class_subject_teacher {
         INTEGER class_subject_teacher_id PK
         INTEGER class_subject_id FK
-        INTEGER user_id FK
+        INTEGER employee_id FK
         BOOLEAN is_primary
     }
     teaching_group {
         INTEGER teaching_group_id PK
         INTEGER semester_id FK
         INTEGER subject_id FK
-        INTEGER advisor_id FK
+        INTEGER advisor_id FK "registry.employee"
         VARCHAR group_name
         VARCHAR group_type
         SMALLINT capacity
@@ -173,6 +173,9 @@ erDiagram
     }
     registry_app_user {
         INTEGER user_id PK "ฝ่ายทะเบียน (นอกขอบเขต)"
+    }
+    registry_employee {
+        INTEGER employee_id PK
     }
     registry_student {
         INTEGER student_id PK
@@ -330,9 +333,9 @@ erDiagram
 |---|---|---|---|---|
 | class_subject_teacher_id | INTEGER | PK | N | รหัส |
 | class_subject_id | INTEGER | FK → class_subject | N | ห้องเรียนที่สอน |
-| user_id | INTEGER | FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | FK → registry.employee | N | ครู |
 | is_primary | BOOLEAN | | N | ครูหลัก (ผู้ส่งผลการเรียนและขอปลดล็อก) · ครูคนอื่นในห้องเดียวกัน = ครูร่วมสอน (กรอกคะแนนได้) |
-| | | UK (class_subject_id, user_id) | | |
+| | | UK (class_subject_id, employee_id) | | |
 | | | UNIQUE INDEX (class_subject_id) WHERE is_primary | | มีครูหลักได้คนเดียว |
 
 ER เดิมมี `ClassSubject.teacher_id` คนเดียว แต่หน้าหลักสูตรและตารางสอนรองรับครูร่วมสอน จึงแยกเป็นตาราง
@@ -348,7 +351,7 @@ ER เดิมมี `ClassSubject.teacher_id` คนเดียว แต่�
 | teaching_group_id | INTEGER | PK | N | รหัส |
 | semester_id | INTEGER | FK → registry.semester | N | ภาคเรียน |
 | subject_id | INTEGER | FK → subject | Y | รายวิชากิจกรรมที่ชุมนุมนี้นับเป็น เช่น `ก22903 ชุมนุม` (ใช้ออกรายงานและระเบียนสะสม) |
-| advisor_id | INTEGER | FK → registry.app_user | N | ครูที่ปรึกษา |
+| advisor_id | INTEGER | FK → registry.employee | N | ครูที่ปรึกษา |
 | group_name | VARCHAR(100) | | N | ชื่อชุมนุม |
 | group_type | VARCHAR(20) | | N | `club` ชุมนุม · `scout` ลูกเสือ-เนตรนารี · `social_service` เพื่อสังคมและสาธารณประโยชน์ |
 | capacity | SMALLINT | | Y | จำนวนรับ |

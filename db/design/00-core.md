@@ -36,7 +36,7 @@ erDiagram
     registry_employee ||--o{ registry_classroom_homeroom_teacher : "เป็นครูประจำชั้น"
     registry_employee ||--o| registry_app_user : "บัญชีผู้ใช้"
     learning_area ||--o{ teacher_learning_area : "มีครู"
-    registry_app_user ||--o{ teacher_learning_area : "สังกัดกลุ่มสาระ"
+    registry_employee ||--o{ teacher_learning_area : "สังกัดกลุ่มสาระ"
 
     learning_area {
         INTEGER learning_area_id PK
@@ -47,7 +47,7 @@ erDiagram
     }
     teacher_learning_area {
         INTEGER teacher_learning_area_id PK
-        INTEGER user_id FK "registry.app_user"
+        INTEGER employee_id FK "registry.employee"
         INTEGER learning_area_id FK
         BOOLEAN is_head
     }
@@ -157,13 +157,13 @@ erDiagram
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
 | teacher_learning_area_id | INTEGER | PK | N | รหัส |
-| user_id | INTEGER | FK → registry.app_user | N | ครู |
+| employee_id | INTEGER | FK → registry.employee | N | ครู |
 | learning_area_id | INTEGER | FK → learning_area | N | กลุ่มสาระที่สังกัด |
 | is_head | BOOLEAN | | N | เป็นหัวหน้ากลุ่มสาระหรือไม่ ค่าเริ่มต้น `false` |
-| | | UK (`user_id`, `learning_area_id`) | | ครูคนเดียวสังกัดได้หลายกลุ่มสาระ แต่ไม่ซ้ำกลุ่มเดิม |
+| | | UK (`employee_id`, `learning_area_id`) | | ครูคนเดียวสังกัดได้หลายกลุ่มสาระ แต่ไม่ซ้ำกลุ่มเดิม |
 | | | UK (`learning_area_id`) WHERE `is_head` | | กลุ่มสาระหนึ่งมีหัวหน้าได้คนเดียว |
 
-- ใช้ `user_id` ให้เหมือน FK เรื่องครูตัวอื่นของเรา
+- อ้างครูด้วย `employee_id` ตามกติกาข้อ 8 เพราะครูบางคนอาจยังไม่มีบัญชีผู้ใช้
 - ใช้กรองครูตามกลุ่มสาระในหน้ารายงานและหน้าจัดตารางสอน
 - ไม่เก็บช่วงเวลา ครูย้ายกลุ่มสาระให้แก้แถวเดิม ประวัติย้อนหลังไม่ได้ใช้ในรายงาน
 
@@ -194,8 +194,8 @@ erDiagram
 | `registry.classroom` (`Classroom`) | `classroom_id`, `academic_year`, `education_level_id`, `room_no`, `display_name`, `study_program_id`, `school_room_id` | ห้องเรียนของปีการศึกษา · ชื่อที่แสดงใช้ `display_name` ถ้ามี ไม่มีจึงใช้ `level_name_th` + `/` + `room_no` เช่น `ม.2/1` · `study_program_id` เป็น NOT NULL ทุกห้องหาแผนการเรียนได้ · `study_program_id` ใช้หาแผนการเรียน (ขอบเขต 1) · `school_room_id` คือห้องประจำ (ขอบเขต 3) | `classroom` |
 | `registry.student_class_history` (`StudentClassHistory`) | `student_id`, `classroom_id`, `class_no`, `start_date`, `end_date` | นักเรียนในห้องและเลขที่ · **หาห้องตามวันที่** (ห้องของนักเรียน ณ วันที่ X = แถวที่ `start_date <= X` และ `end_date IS NULL OR end_date >= X`) | `student_classroom` |
 | `registry.classroom_homeroom_teacher` (`ClassroomHomeroomTeacher`) | `classroom_id`, `employee_id` | ครูประจำชั้น · หน้าเช็คชื่อและรายงานการเข้าเรียน | `homeroom_teacher` |
-| `registry.app_user` (`User`) | `user_id`, `employee_id`, `access_role`, `is_active` | เป้าหมาย FK ของครูผู้สอน ผู้บันทึก ผู้อนุมัติ ในทุกขอบเขต (คอลัมน์ฝั่งเรายังชื่อ `user_id`) | `app_user` |
-| `registry.employee` (`Employees`) | `title_th`, `first_name_th`, `last_name_th` | ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
+| `registry.app_user` (`User`) | `user_id`, `employee_id`, `access_role`, `is_active` | เป้าหมาย FK ของผู้กระทำในทุกขอบเขต เช่น ผู้บันทึก ผู้อนุมัติ ผู้แก้ไข และผู้รับการแจ้งเตือน | `app_user` |
+| `registry.employee` (`Employees`) | `employee_id`, `title_th`, `first_name_th`, `last_name_th` | เป้าหมาย FK ของครูในฐานะบุคลากร ได้แก่ ครูผู้สอน ครูในตารางสอน ครูที่ปรึกษาชุมนุม และครูในกลุ่มสาระ · ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
 | `registry.job_detail` (`JobDetails`) + `registry.position` | `position_id`, `work_status` | ตำแหน่งและสถานะการทำงานของครู ครูที่ออกแล้วมอบหมายสอนไม่ได้ · สังกัดกลุ่มสาระเก็บใน `teacher_learning_area` ของเรา | `app_user.position`, `status` |
 | `registry.permission` + `registry.user_permission` | `permission_key` | สิทธิ์ `academic_teach` ครูผู้สอน และ `academic_manage` ครูฝ่ายวิชาการ · backend อ่านจาก claim `permissions` ใน Token ที่ B ออก อ้างด้วย `permission_key` ไม่ใช้ id | `role`, `user_role` |
 
@@ -205,11 +205,12 @@ erDiagram
 
 1. ตั้ง `semester_setting` ได้เฉพาะภาคเรียนที่มีใน `registry.semester` · `grade_submission_deadline` ต้องอยู่ระหว่าง `start_date` กับ `end_date` ของภาค หรือไม่เกินกี่วันหลังปิดภาคตามที่งานวิชาการกำหนด
 2. ข้อมูลของ B แก้จากระบบเราไม่ได้ ถ้าพบข้อมูลผิด (เช่น เลขที่ซ้ำ) ต้องแจ้ง B
-3. ครูผู้สอน ครูประจำชั้น และผู้บันทึกต้องมี `registry.app_user.is_active` และ `registry.job_detail.work_status` เป็นทำงานอยู่
+3. ครูผู้สอนและครูประจำชั้นต้องมี `registry.job_detail.work_status` เป็นทำงานอยู่ · ผู้บันทึกและผู้อนุมัติต้องมี `registry.app_user.is_active` ด้วย
 4. นักเรียนที่ย้ายออกหรือจบแล้ว แถวใน `registry.student_class_history` ของปีเก่าต้องไม่ถูกลบ เพราะผลการเรียนย้อนหลังอ้างถึง ทีม B ยืนยันแล้ว และ FK ที่ชี้ไป `registry` ใช้ `ON DELETE RESTRICT`
 5. หน้าเช็คชื่อและหน้ากรอกคะแนนแสดงเฉพาะนักเรียน `status = 'studying'` · รายงานและผลการเรียนย้อนหลังแสดงทุกสถานะ เพราะผลของนักเรียนที่ย้ายออกหรือจบแล้วยังต้องดูได้
 6. ภาคเรียนที่ B สร้างแล้วแต่ยังไม่มีแถวใน `semester_setting` หน้าจอของครูฝ่ายวิชาการต้องเตือนให้ตั้งค่า ระหว่างนั้นถือว่ายังไม่มีกำหนดส่งผลการเรียน กำหนดสอบซ่อม และวันปิดรับเวลาไม่ว่าง
 7. ข้อมูลของ B ที่ต้องใช้ตรวจกฎ เช่น สถานะครูในข้อ 3 อ่านผ่าน API ใน backend ตรวจด้วย trigger ในฐานข้อมูลไม่ได้ เพราะไม่มีสิทธิ์ `SELECT`
+8. **ครูอ้างด้วย `employee_id` ผู้กระทำอ้างด้วย `user_id`** ตกลง 2026-12-13 คอลัมน์ที่หมายถึงครูในฐานะบุคลากร 8 คอลัมน์ อ้าง `registry.employee` ครูที่ยังไม่มีบัญชีจึงถูกมอบหมายสอนได้ ส่วนคอลัมน์ผู้กระทำอ้าง `registry.app_user` เพราะต้องล็อกอินอยู่แล้ว · การตรวจว่าผู้ใช้ที่ล็อกอินเป็นครูของห้องหรือคาบนั้น ให้ backend ใช้ `employee_id` ของผู้ใช้ จาก Token หรือ `registry.app_user.employee_id` ผ่าน API แล้วเทียบกับคอลัมน์ครู
 
 ## 5. เทียบกับฉบับก่อน
 
@@ -221,6 +222,7 @@ erDiagram
 | `academic_year` SMALLINT | `academic_year` INTEGER | ตกลงร่วมกันวันที่ 13 ธ.ค. 2569 ให้ตรงกับ B ทั้งระบบ |
 | `learning_area.department_id` รอตกลง | ❌ ตัด · 🆕 `teacher_learning_area` | ทีม B ให้ใช้ `learning_area` เป็นกลุ่มสาระของทั้งระบบ `department` ใช้แบ่งฝ่ายงาน |
 | FK ไป `registry` เขียนเป็น FK ปกติ | FK จริง `ON DELETE RESTRICT` · อ่านข้อมูลผ่าน API เท่านั้น | ทีม B ให้แค่สิทธิ์ `REFERENCES` ไม่ให้ `SELECT` |
+| คอลัมน์ครูอ้าง `registry.app_user` | ครูอ้าง `registry.employee` ผู้กระทำอ้าง `registry.app_user` ดูกฎข้อ 8 | ทีม B ตอบว่าให้อ้างครูด้วย `employee_id` เพราะครูบางคนอาจไม่มีบัญชี |
 | สถานะนักเรียน สิทธิ์ และชื่อห้องพิเศษรอตกลง | ตกลงแล้ว ดูตาราง 3.2 และกฎข้อ 5 | ทีม B รับคำขอ R-13 R-16 R-17 |
 
 ### ฉบับที่ 2 (2026-11-11) เทียบกับฉบับที่ 1

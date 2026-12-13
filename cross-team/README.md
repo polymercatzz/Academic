@@ -6,6 +6,7 @@
 
 | ไฟล์ | ใช้ทำอะไร |
 |---|---|
+| [data-dict-academic.md](db/data-dict-academic.md) | Data dictionary รวม 50 ตารางของทีม A สำหรับส่งทีม B และ C · สร้างด้วย `db/tools/build_data_dict.py` ห้ามแก้มือ |
 | [cross-team.md](db/cross-team.md) | ข้อตกลงหลัก: ตารางที่ใช้ของทีม B แทน ตารางที่ทับกัน และข้อมูลที่ทีมอื่นดึงจากเรา |
 | [cross-team-table-ownership.md](db/cross-team-table-ownership.md) | เทียบเจ้าของตารางทั้ง 3 ทีม |
 | [cross-team-change-summary.md](db/cross-team-change-summary.md) | สรุปการแก้ฉบับที่ 2 ที่ส่งให้ทีม B และ C เมื่อ 11 พ.ย. 2569 |
