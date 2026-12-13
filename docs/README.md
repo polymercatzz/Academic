@@ -1,20 +1,18 @@
-# เอกสารภาพรวม — Academic Report
+# เอกสารออกแบบระบบ
 
-เอกสารสำหรับนักพัฒนาที่เพิ่งเข้ามาในโปรเจกต์ อ่านตามลำดับนี้
+เอกสารชุดนี้เขียนในเทอม 1 คู่กับต้นแบบ HTML เทอม 2 ใช้เป็น requirement ของระบบจริง ลิงก์ไปหน้าจอและไฟล์ JS ชี้ไปที่ต้นแบบใน [term1/prototype/](../term1/prototype/)
 
 | ไฟล์ | อ่านเมื่อ |
 |---|---|
 | [overview.md](overview.md) | อยากรู้ว่าระบบนี้คืออะไร ประกอบด้วยอะไร และหน้าต่าง ๆ ต่อกันอย่างไร |
-| [actors.md](actors.md) | อยากรู้ว่าใครใช้ระบบ แต่ละบทบาททำอะไรได้ และนิยามบทบาทของทั้งระบบ |
-| [personas.md](personas.md) | อยากรู้ว่าตัวละครใน demo คือใคร มีเป้าหมายอะไร และสาธิตตามลำดับไหน |
+| [actors.md](actors.md) | อยากรู้ว่าใครใช้ระบบ แต่ละบทบาททำอะไรได้ |
+| [personas.md](personas.md) | อยากรู้ว่าผู้ใช้ตัวอย่างคือใคร มีเป้าหมายอะไร |
 | [pain-points.md](pain-points.md) | อยากรู้ว่าระบบเดิมมีปัญหาอะไร และหน้าใหม่หน้าไหนรับช่วงงานนั้น |
-| [modules.md](modules.md) | ต้องแก้หน้าใดหน้าหนึ่ง แล้วอยากรู้ว่าหน้านั้นทำอะไร ใช้ไฟล์ไหน |
-| [data.md](data.md) | ต้องแก้ข้อมูลจำลอง หรือสงสัยว่าข้อมูลเก็บที่ไหน · มีหัวข้อจุดที่ยังไม่เชื่อมกัน |
-| [database/](database/README.md) | ออกแบบฐานข้อมูลจริง (PostgreSQL) ทีละขอบเขต |
-| [adding-a-page.md](adding-a-page.md) | จะเพิ่มหน้าใหม่ หรือแก้ sidebar กลาง |
+| [modules.md](modules.md) | อยากรู้ว่าแต่ละหน้าทำอะไร |
+| [related-systems.md](related-systems.md) | ระบบอื่นที่ศึกษาเทียบ |
 | [GLOSSARY-MAP.md](GLOSSARY-MAP.md) | หาอภิธานศัพท์และ ADR ของแต่ละโมดูล |
+| [adr/](adr/) | กติกาธุรกิจที่ตัดสินแล้ว แยกเป็น `grading/` และ `timetable/` |
 
-เอกสารเฉพาะโมดูลอยู่ในโฟลเดอร์ของโมดูลนั้น
+รูปจากเล่มรายงาน: [usecase/](usecase/) · [activity/](activity/) · [state/](state/) · [algorithm/](algorithm/) · [architecture/](architecture/) · [sitemap/](sitemap/) · [persona/](persona/)
 
-- ตารางสอน: [timetable/GLOSSARY.md](../timetable/GLOSSARY.md) · [timetable/docs/](../timetable/docs/) (ADR และ swimlane)
-- บันทึกคะแนนและเช็คชื่อ: [grading/README.md](../grading/README.md) · [grading/GLOSSARY.md](../grading/GLOSSARY.md) · [grading/docs/](../grading/docs/) (ADR, spec, ER)
+ฐานข้อมูลอยู่ที่ [db/](../db/README.md)

@@ -6,7 +6,7 @@ Academic Report คือต้นแบบ (mockup) ระบบงานวิ
 
 - HTML + JavaScript ล้วน ไม่มี build step ไม่มี backend ไม่มีฐานข้อมูล
 - Tailwind โหลดจาก CDN (`cdn.tailwindcss.com`) ต้องต่ออินเทอร์เน็ต หน้าตารางสอนใช้ SheetJS (xlsx) จาก CDN ส่วนรายงานใช้ Chart.js ที่อยู่ใน `assets/academic-report/vendor/`
-- ข้อมูลทั้งหมดเป็นข้อมูลจำลองที่สร้างจาก JS และเก็บการแก้ไขไว้ใน `localStorage` ของเบราว์เซอร์ ([data.md](data.md))
+- ข้อมูลทั้งหมดเป็นข้อมูลจำลองที่สร้างจาก JS และเก็บการแก้ไขไว้ใน `localStorage` ของเบราว์เซอร์ ([data.md](../term1/prototype/data.md))
 - ไม่มีระบบล็อกอิน บทบาทเลือกจากปุ่มสลับใน sidebar
 
 เปิดใช้งาน:
@@ -15,7 +15,7 @@ Academic Report คือต้นแบบ (mockup) ระบบงานวิ
 python3 -m http.server 8765
 ```
 
-แล้วเข้า `http://localhost:8765/` ([index.html](../index.html) จะพาไปหน้า [reports/overview.html](../reports/overview.html))
+แล้วเข้า `http://localhost:8765/` ([index.html](../term1/prototype/index.html) จะพาไปหน้า [reports/overview.html](../term1/prototype/reports/overview.html))
 
 ## โครงสร้างโฟลเดอร์
 
@@ -45,7 +45,7 @@ docs/          เอกสารภาพรวมนี้
 
 ## ลำดับงานตามธุรกิจ
 
-ลำดับนี้คือลำดับในโลกจริง ในโค้ดแต่ละโมดูลยังใช้ข้อมูลจำลองของตัวเอง ไม่ได้ส่งต่อข้อมูลกันจริง ([data.md](data.md#จุดที่ยังไม่เชื่อมกัน))
+ลำดับนี้คือลำดับในโลกจริง ในโค้ดแต่ละโมดูลยังใช้ข้อมูลจำลองของตัวเอง ไม่ได้ส่งต่อข้อมูลกันจริง ([data.md](../term1/prototype/data.md#จุดที่ยังไม่เชื่อมกัน))
 
 ```
 หลักสูตร ── มอบหมายสอน ──▶ ตารางสอน ── เผยแพร่ ──▶ ครูสอนและเช็คชื่อรายคาบ
@@ -57,7 +57,7 @@ docs/          เอกสารภาพรวมนี้
 
 ## ส่วนกลาง: `shared/academic-layout.js`
 
-ทุกหน้าโหลด [shared/academic-layout.js](../shared/academic-layout.js) แล้วเรียก `AcademicLayout.mount({...})` ไฟล์นี้ทำหน้าที่
+ทุกหน้าโหลด [shared/academic-layout.js](../term1/prototype/shared/academic-layout.js) แล้วเรียก `AcademicLayout.mount({...})` ไฟล์นี้ทำหน้าที่
 
 - วาด sidebar และ header ลงใน `#layoutSidebar` / `#layoutHeader`
 - เลือกชุดเมนูตามบทบาทใน `localStorage['tt-role']`: admin เห็น หลักสูตร / ตารางเรียน / รายงานวิชาการ / ผลการเรียน ส่วนครูเห็น งานของฉัน / บันทึกคะแนน / เช็คชื่อ
@@ -66,6 +66,6 @@ docs/          เอกสารภาพรวมนี้
 - ปุ่มสลับบทบาท (เปลี่ยน `tt-role` แล้วไปหน้า home ของบทบาทนั้น) และปุ่มรีเซ็ตข้อมูลตัวอย่าง (ลบ `tt-store-v1` และ `gradebook-demo-v2`)
 - จำตำแหน่ง scroll ของ sidebar ไว้ใน `sessionStorage`
 
-API ที่หน้าอื่นใช้: `mount(options)`, `refresh()`, `role()`, `url(file)` ดูวิธีใช้ใน [adding-a-page.md](adding-a-page.md)
+API ที่หน้าอื่นใช้: `mount(options)`, `refresh()`, `role()`, `url(file)` ดูวิธีใช้ใน [adding-a-page.md](../term1/prototype/adding-a-page.md)
 
-หน้าในโมดูล grading ไม่ได้เรียก `mount` เอง แต่ใช้ [grading/grading-layout.js](../grading/grading-layout.js) เป็นตัวกลาง ไฟล์นี้อ่าน hash route แล้วเลือกเมนูที่ active ส่ง persona ครูสมศรีเข้าไป และเติม breadcrumb ให้
+หน้าในโมดูล grading ไม่ได้เรียก `mount` เอง แต่ใช้ [grading/grading-layout.js](../term1/prototype/grading/grading-layout.js) เป็นตัวกลาง ไฟล์นี้อ่าน hash route แล้วเลือกเมนูที่ active ส่ง persona ครูสมศรีเข้าไป และเติม breadcrumb ให้

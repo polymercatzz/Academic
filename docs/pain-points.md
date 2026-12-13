@@ -26,20 +26,20 @@
 
 | ระบบเดิม | ผู้ใช้ | ปัญหา | หน้าในระบบใหม่ |
 |---|---|---|---|
-| รายงานการเข้าเรียน | งานวิชาการ | P1 เลือกประเภทการค้นหา (เดือน / ปี / ช่วงเวลา) ก่อนแล้วสับสน · P4 · P5 | [attendance-report.html](../reports/attendance-report.html) |
-| รายงานผู้ไม่มีสิทธิ์สอบ | งานวิชาการ | P1 · P2 · ไม่ตรวจค่าที่จำเป็นก่อนค้นหา และไม่บอกเหตุผลเมื่อไม่พบข้อมูล · P5 | [unable-exam-report.html](../reports/unable-exam-report.html) |
+| รายงานการเข้าเรียน | งานวิชาการ | P1 เลือกประเภทการค้นหา (เดือน / ปี / ช่วงเวลา) ก่อนแล้วสับสน · P4 · P5 | [attendance-report.html](../term1/prototype/reports/attendance-report.html) |
+| รายงานผู้ไม่มีสิทธิ์สอบ | งานวิชาการ | P1 · P2 · ไม่ตรวจค่าที่จำเป็นก่อนค้นหา และไม่บอกเหตุผลเมื่อไม่พบข้อมูล · P5 | [unable-exam-report.html](../term1/prototype/reports/unable-exam-report.html) |
 | รายงานผลการเรียนของนักเรียน | งานวิชาการ | P9 แสดง 13 วิชาต่อหน้า · P6 เลือกภาษาหลัง Preview · P5 ส่งออกแยกกว่า 6 แบบ | ยังไม่มีหน้าตรง |
-| ทะเบียนสะสม / GPA, GPAX | งานวิชาการ | P2 ค้นด้วยรหัสหรือชื่อนักเรียนไม่ได้ · P6 · P5 ได้แค่ PDF | [record-report.html](../reports/record-report.html) |
-| คะแนนเฉลี่ยรายปี | งานวิชาการ | P2 ไม่มีภาคเรียน แผน สถานะนักเรียน · P3 | [average-score-year-report.html](../reports/average-score-year-report.html) |
-| ผลการเรียนรายวิชา | งานวิชาการ | P2 ไม่มีห้อง ครูผู้สอน แผน · P3 | [subject-results.html](../reports/subject-results.html) |
-| นักเรียนไม่ผ่านเกณฑ์รายวิชา | งานวิชาการ | P2 รวมช่วงคะแนน · P4 ต้องเปิดดูทีละวิชา | [fail-student-detail.html](../reports/fail-student-detail.html) |
-| สอบซ่อมแยกตามรายวิชา | งานวิชาการ | P2 รวมสถานะการสอบซ่อม · P3 | [student-retake-management.html?view=subject](../reports/student-retake-management.html) |
-| สอบซ่อมแยกตามห้อง | งานวิชาการ | P1 · P2 · P3 | [student-list-by-classroom.html](../reports/student-list-by-classroom.html) |
-| ลำดับคะแนนสอบรายวิชา | งานวิชาการ | P7 · P5 หนึ่ง sheet ต่อวิชา · P1 | [student-score-ranking.html](../reports/student-score-ranking.html) |
-| ข้อมูลรายวิชา | ครูวิชาการ | P1 · P2 ค้นได้แค่ระดับชั้น · P7 · P8 | [course-management.html](../curriculum/course-management.html) |
-| โครงสร้างหลักสูตร | ครูวิชาการ | P4 ต้องผ่านปี → หลักสูตร/แผน → ชั้น → วิชา · ตารางย่อยค้นหาไม่ได้ · P7 | [curriculum-management.html](../curriculum/curriculum-management.html) |
-| จัดตารางเรียน | ครูวิชาการ | P4 ต้องผ่านหน้ารายการห้องทุกครั้งที่สลับห้อง · P9 รายละเอียดคาบอยู่ใน hover | [timetable.html](../timetable/timetable.html) |
-| ตรวจสอบการเช็กชื่อ | ครูวิชาการ และครูผู้สอน | P1 ต้องเลือก 6 ค่าก่อนเห็นว่าวันนี้คาบไหนยังไม่เช็ก · รายวัน / สัปดาห์ / เดือน แยกเป็นคนละแบบทั้งที่ต่างแค่ช่วงวัน · P3 · P9 | ฝั่งครู: [attendance.html#/](../grading/attendance.html) (คาบที่ยังไม่เช็ค) · ฝั่งวิชาการ: ยังไม่มี |
+| ทะเบียนสะสม / GPA, GPAX | งานวิชาการ | P2 ค้นด้วยรหัสหรือชื่อนักเรียนไม่ได้ · P6 · P5 ได้แค่ PDF | [record-report.html](../term1/prototype/reports/record-report.html) |
+| คะแนนเฉลี่ยรายปี | งานวิชาการ | P2 ไม่มีภาคเรียน แผน สถานะนักเรียน · P3 | [average-score-year-report.html](../term1/prototype/reports/average-score-year-report.html) |
+| ผลการเรียนรายวิชา | งานวิชาการ | P2 ไม่มีห้อง ครูผู้สอน แผน · P3 | [subject-results.html](../term1/prototype/reports/subject-results.html) |
+| นักเรียนไม่ผ่านเกณฑ์รายวิชา | งานวิชาการ | P2 รวมช่วงคะแนน · P4 ต้องเปิดดูทีละวิชา | [fail-student-detail.html](../term1/prototype/reports/fail-student-detail.html) |
+| สอบซ่อมแยกตามรายวิชา | งานวิชาการ | P2 รวมสถานะการสอบซ่อม · P3 | [student-retake-management.html?view=subject](../term1/prototype/reports/student-retake-management.html) |
+| สอบซ่อมแยกตามห้อง | งานวิชาการ | P1 · P2 · P3 | [student-list-by-classroom.html](../term1/prototype/reports/student-list-by-classroom.html) |
+| ลำดับคะแนนสอบรายวิชา | งานวิชาการ | P7 · P5 หนึ่ง sheet ต่อวิชา · P1 | [student-score-ranking.html](../term1/prototype/reports/student-score-ranking.html) |
+| ข้อมูลรายวิชา | ครูวิชาการ | P1 · P2 ค้นได้แค่ระดับชั้น · P7 · P8 | [course-management.html](../term1/prototype/curriculum/course-management.html) |
+| โครงสร้างหลักสูตร | ครูวิชาการ | P4 ต้องผ่านปี → หลักสูตร/แผน → ชั้น → วิชา · ตารางย่อยค้นหาไม่ได้ · P7 | [curriculum-management.html](../term1/prototype/curriculum/curriculum-management.html) |
+| จัดตารางเรียน | ครูวิชาการ | P4 ต้องผ่านหน้ารายการห้องทุกครั้งที่สลับห้อง · P9 รายละเอียดคาบอยู่ใน hover | [timetable.html](../term1/prototype/timetable/timetable.html) |
+| ตรวจสอบการเช็กชื่อ | ครูวิชาการ และครูผู้สอน | P1 ต้องเลือก 6 ค่าก่อนเห็นว่าวันนี้คาบไหนยังไม่เช็ก · รายวัน / สัปดาห์ / เดือน แยกเป็นคนละแบบทั้งที่ต่างแค่ช่วงวัน · P3 · P9 | ฝั่งครู: [attendance.html#/](../term1/prototype/grading/attendance.html) (คาบที่ยังไม่เช็ค) · ฝั่งวิชาการ: ยังไม่มี |
 | ผลการเรียนรายบุคคล (เอกสารมาตรฐาน) | ครูวิชาการ | ต้องเลือกชั้น → ห้อง → ชื่อ ทั้งที่รู้รหัสหรือชื่ออยู่แล้ว | ยังไม่มีหน้าตรง |
 | ผลสัมฤทธิ์ระดับ 3 ขึ้นไป | ครูวิชาการ | P1 · P3 ตารางหลายชั้นหลายกลุ่มสาระแน่นมาก · ทุกชั้นวางต่อกันต้องเลื่อนแนวนอน | ยังไม่มีหน้าตรง |
 | ประเมินพัฒนาผู้เรียน (คุณลักษณะ / อ่านคิดวิเคราะห์เขียน / สมรรถนะ) | ครูวิชาการ | P1 ต้องเลือก 5 ชั้นก่อนเห็นข้อมูล · P4 ภาพรวม / ห้อง / รายบุคคล แยกเป็นคนละรายงาน ลงไปดูต่อไม่ได้ · P3 | ยังไม่มีหน้าตรง |
@@ -97,13 +97,13 @@
 | ตรวจสอบการเช็กชื่อ (ครู) `attendance.html#/` | P1, P3 | ✅ | เปิดมาเห็นคาบวันนี้ที่ยังไม่เช็คทันที มีตารางคาบค้างทั้งภาคและตัวเลขสรุป |
 | | ช่วงเวลา | 🟡 | ดูได้ทีละวัน (มีปฏิทิน) ไม่มีมุมมองรายสัปดาห์หรือรายเดือนในหน้านี้ |
 
-[teacher-attendance.html](../reports/teacher-attendance.html) (รายงานการเข้าเรียนของครู) ไม่ได้ทำงานเดียวกับหน้าตรวจสอบการเช็กชื่อ เป็นรายงานการมาเรียนของนักเรียนรายวิชา ยังใช้ 3 โหมด (รายเดือน / ภาค / กำหนดเอง) และค่าวันที่ฝังไว้ · จำค่าที่ค้นแล้ว
+[teacher-attendance.html](../term1/prototype/reports/teacher-attendance.html) (รายงานการเข้าเรียนของครู) ไม่ได้ทำงานเดียวกับหน้าตรวจสอบการเช็กชื่อ เป็นรายงานการมาเรียนของนักเรียนรายวิชา ยังใช้ 3 โหมด (รายเดือน / ภาค / กำหนดเอง) และค่าวันที่ฝังไว้ · จำค่าที่ค้นแล้ว
 
 ### สิ่งที่แก้ไปแล้ว
 
 1. **บั๊ก** หน้าผู้ไม่มีสิทธิ์สอบโหลดค่าค้นล่าสุดกลับแล้ว และบันทึกทุกครั้งที่ค้น ไม่ใช่เฉพาะตอนเลือกห้องหรือวิชา
-2. **ปีปัจจุบัน** ข้อมูลจำลองของหน้ารายงานที่เคยใช้ 2568 เลื่อนเป็น 2569 (ปีก่อนหน้าเลื่อนตามทีละ 1 ปี) ให้ตรงกับตารางสอนและ grading · ค่ากลางอยู่ที่ `CURRENT_TERM` ใน [shared/academic-layout.js](../shared/academic-layout.js)
-3. **การจำค่าที่ค้น** ทุกหน้ารายงานใช้ `AcademicLayout.lastSearch()` บันทึกลง `localStorage` (คีย์ดูที่ [data.md](data.md#คีย์ใน-localstorage))
+2. **ปีปัจจุบัน** ข้อมูลจำลองของหน้ารายงานที่เคยใช้ 2568 เลื่อนเป็น 2569 (ปีก่อนหน้าเลื่อนตามทีละ 1 ปี) ให้ตรงกับตารางสอนและ grading · ค่ากลางอยู่ที่ `CURRENT_TERM` ใน [shared/academic-layout.js](../term1/prototype/shared/academic-layout.js)
+3. **การจำค่าที่ค้น** ทุกหน้ารายงานใช้ `AcademicLayout.lastSearch()` บันทึกลง `localStorage` (คีย์ดูที่ [data.md](../term1/prototype/data.md#คีย์ใน-localstorage))
 4. **ผลการเรียนรายวิชา** เพิ่ม Cascading และตัวกรองห้อง / แผนการเรียน
 5. **ตารางรวม** ช่องในตารางแสดงรหัสวิชา ครู และห้อง
 

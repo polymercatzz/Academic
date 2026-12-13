@@ -1,18 +1,29 @@
-# Academic
-เปิดผ่าน `python3 -m http.server 8765` แล้วเข้า `http://localhost:8765/`
+# ระบบบริหารจัดการงานวิชาการภายในโรงเรียน (Service A)
 
-อ่านภาพรวมของระบบ (โมดูล หน้า actor ข้อมูล และวิธีเพิ่มหน้า) ได้ที่ [docs/](docs/README.md)
+ระบบงานวิชาการ 1 ใน 3 service ของระบบโรงเรียน มี 5 ระบบย่อย ได้แก่ หลักสูตร ตารางสอน เช็คชื่อ บันทึกคะแนน และออกรายงาน
+
+**เทอม 2:** ทำหลังบ้านทั้งหมดและขึ้นระบบใช้งานจริง เริ่มจากฐานข้อมูล
+Stack ตามเล่ม: FastAPI + SQLAlchemy · PostgreSQL · Redis + Celery · Docker · Nginx · หน้าเว็บอยู่ใน Unified Web Portal (Next.js) ที่ใช้ร่วมกัน 3 ทีม
+
+## โครงสร้าง
 
 ```
-shared/       academic-layout.js — sidebar + header ที่ทุกหน้าใช้
-curriculum/   หลักสูตร
-timetable/    ตารางเรียน / ตารางสอน — มี GLOSSARY, ADR และ diagram ของตัวเอง
-reports/      รายงานวิชาการ
-grading/      บันทึกคะแนนและเช็คชื่อ (ครู) / ตรวจผลการเรียน (admin) — มี GLOSSARY และ ADR ของตัวเอง
-assets/       ไฟล์ CSS/JS ของรายงานที่ย้ายมาจาก Academic_Report-
-docs/         เอกสารภาพรวมของทั้งระบบ
+db/          ★ ฐานข้อมูล: ข้อตกลง, design/ (ขอบเขต 0–5), er/, cross-team/ (ข้อตกลงกับทีม B และ C)
+docs/        เอกสารออกแบบที่ใช้เป็น requirement: use case, activity, state, algorithm, ADR
+plan/        แผนเทอม 2 และข้อเสนอแนะของอาจารย์
+term1/       งานเทอม 1 เก็บไว้อ้างอิง ไม่แก้อีก
+  prototype/   ต้นแบบ HTML + ข้อมูลจำลอง
+  report/      เล่มรายงาน (docx อยู่นอก git) และแผนการเขียนเล่ม
+  db-v1/       ER ฉบับเก่า
+  presentation/, Rule/
 ```
 
-ลิงก์ระหว่างหน้าใน sidebar เขียนเป็นชื่อไฟล์เฉย ๆ แล้ว `academic-layout.js` จะเติมโฟลเดอร์ให้เอง (ดู `PAGE_DIRS`) — เพิ่มหน้าใหม่ต้องเพิ่มชื่อไฟล์ในนั้นด้วย
+`backend/` และ `db/migrations/` จะสร้างเมื่อเริ่มเขียนโค้ด ไฟล์วิดีโอเดโมและภาพหน้าจอเก็บนอก repo ที่ `Documents\Academic_media\`
 
-ทุกหน้าโหลด `shared/academic-layout.js?v=N` — แก้ไฟล์นี้แล้วให้เพิ่มเลข `v` ในทุกหน้า ไม่อย่างนั้นเบราว์เซอร์ (รวม Live Server) จะใช้ไฟล์เก่าที่ cache ไว้
+## เปิดต้นแบบเทอม 1
+
+```
+python -m http.server 8765 -d term1/prototype
+```
+
+แล้วเข้า `http://localhost:8765/` รายละเอียดอยู่ที่ [term1/prototype/README.md](term1/prototype/README.md)

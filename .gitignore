@@ -1,18 +1,20 @@
 # เล่มรายงาน Word — ไฟล์ binary ใหญ่ เก็บนอก git
-docs/*.docx
+term1/report/*.docx
 ~$*.docx
 
 # สไลด์นำเสนอ — เก็บทุกอย่างใน git ยกเว้นไฟล์ .pptx และโฟลเดอร์ deck/
-presentation/**/*.pptx
-presentation/deck/
+term1/presentation/**/*.pptx
+term1/presentation/deck/
 
 # skill ที่แพ็กไว้ส่งต่อ — ไม่เก็บใน git
 share/
 
-# คลิปเดโม ทั้งวิดีโอและไฟล์ตัดต่อ — ไม่เก็บใน git (รายละเอียดใน presentation/05-demo-video.md)
-clip demo/
-clip demo old/
+# วิดีโอเดโม ภาพหน้าจอ และไฟล์เสียง ย้ายไปเก็บนอก repo ที่ Documents\Academic_media\ แล้ว
+*.mp4
+*.m4a
+*.zip
 
-# ภาพหน้าจอต้นแบบสำหรับทำสไลด์ — ไฟล์ใหญ่ ไม่เก็บใน git
-หน้าจอ.zip
-หน้าจอ/
+# Python / env
+__pycache__/
+.env
+.venv/
