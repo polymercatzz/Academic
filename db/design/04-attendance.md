@@ -2,13 +2,16 @@
 
 > **สถานะ:** ร่าง (2026-11-03, เพิ่ม `fill_method` และ `ms_waiver` 2026-11-05 ตาม [ADR 0013](../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) · อ้างตารางจาก [ขอบเขต 0](00-core.md), [1](01-curriculum.md), [2](02-grading.md) และ [3](03-timetable.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 2 (2026-11-11):** ตัด `school_holiday` ออก อ่านวันหยุดจาก `registry.school_calendar` ของ Team B · นักเรียนในห้องอ่านจาก `registry.student_class_history` (หาห้องตามวันที่) · `attendance_record` และ `v_attendance_summary` เป็นข้อมูลที่ Team C ใช้ออก ปพ. ดู [cross-team.md](../cross-team/cross-team.md)
+> **ฉบับที่ 2 (2026-11-11):** ตัด `school_holiday` ออก อ่านวันหยุดจาก `registry.school_calendar` ของ Team B · นักเรียนในห้องอ่านจาก `registry.student_class_history` (หาห้องตามวันที่) · `attendance_record` และ `v_attendance_summary` เป็นข้อมูลที่ Team C ใช้ออก ปพ. ดู [cross-team.md](../../cross-team/db/cross-team.md)
+>
+> **ฉบับที่ 3 (2026-12-13):** `academic_year` เป็น INTEGER · ระบุว่าใบลาและบัตรขออนุญาตสายอยู่นอกขอบเขต · วันหยุดใช้แถว `event_type = 'holiday'` และวันหยุดเฉพาะระดับชั้นใช้ `education_level_id` ตามที่ทีม B ตกลง · ข้อมูลของ B ในขอบเขตนี้อ่านผ่าน Internal API ใน backend ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
 การเช็คชื่อรายคาบของห้องเรียนที่สอน เวลาเรียน (%) ที่ใช้ตัดสิน มส คำนวณจากข้อมูลในขอบเขตนี้เท่านั้น ([ADR 0011](../../docs/adr/grading/0011-attendance-drives-ms-and-locks-with-submission.md))
 
 - เวลาเรียน (%) = (มา + สาย) ÷ คาบที่เช็คแล้ว · คาบที่ยังไม่เช็คไม่นับเป็นตัวหาร
 - ครูผู้สอนแก้ย้อนหลังได้จนกว่าจะส่งผลการเรียน หลังจากนั้นล็อกพร้อมคะแนน ต้องใช้คำขอปลดล็อก
 - ลา เป็นสถานะที่ครูผู้สอนเลือกตอนเช็คชื่อ การแจ้งลาโดยครูประจำชั้นอยู่นอกขอบเขต
+- **ใบลาและบัตรขออนุญาตสายอยู่นอกขอบเขตของทุกทีม** (ตกลง 2026-12-13) ครูกดสถานะ `leave` และ `late` เองในหน้าเช็คชื่อ ระบบเช็คชื่อไม่เชื่อมกับใบลา การเชื่อมเป็นงานในอนาคต
 - **ชุมนุมไม่เช็คชื่อรายคาบ** (ตัดสินแล้ว 2026-11-03) ครูที่ปรึกษากรอกเวลาเข้าร่วมเองใน `activity_result` ([ขอบเขต 2](02-grading.md))
 
 ## 1. ที่มาในระบบจำลอง
@@ -57,7 +60,8 @@ erDiagram
     }
     registry_school_calendar {
         INTEGER school_calendar_id PK
-        SMALLINT academic_year FK
+        INTEGER academic_year FK
+        INTEGER education_level_id FK "B เพิ่ม"
         VARCHAR event_name
         DATE event_start_date
         DATE event_end_date
@@ -88,7 +92,7 @@ erDiagram
         INTEGER student_id PK
     }
     registry_academic_year {
-        SMALLINT academic_year PK
+        INTEGER academic_year PK
     }
 ```
 
@@ -143,7 +147,10 @@ erDiagram
 | academic_year | ปีการศึกษา |
 | event_name | ชื่อวันหยุด เช่น `วันจักรี`, `กีฬาสี` |
 | event_start_date, event_end_date | ช่วงวันหยุด ต้องกระจายเป็นรายวันตอนหาคาบที่ต้องเช็ค (`generate_series`) |
-| event_type | ใช้เฉพาะแถวที่เป็นวันหยุด (ค่าที่ B ใช้ต้องตกลงกัน) |
+| event_type | ใช้เฉพาะแถวที่ `event_type = 'holiday'` · ค่าทั้งหมดที่ B กำหนดคือ `exam` `activity` `holiday` `other` |
+| education_level_id | ว่างหมายถึงวันหยุดของทั้งโรงเรียน มีค่าหมายถึงหยุดเฉพาะระดับชั้นนั้น เช่น ม.6 สอบ O-NET |
+
+backend ดึงวันหยุดจาก API ของ B ฐานข้อมูลของเราอ่านตารางนี้ตรงไม่ได้ เพราะไม่มีสิทธิ์ `SELECT`
 
 วันหยุดจำเป็น เพราะระบบจำลองรู้แค่ว่าเสาร์–อาทิตย์ไม่มีเรียน ถ้าไม่มีปฏิทิน ทุกคาบในวันหยุดนักขัตฤกษ์จะขึ้นเป็น "ยังไม่เช็ค" และครูต้องกดบันทึก `no_class` เองทีละคาบ
 
@@ -168,7 +175,7 @@ erDiagram
 
 | สิ่งที่หน้าจอแสดง | คำนวณจาก |
 |---|---|
-| คาบที่ต้องเช็ค | ทุกวันในภาคเรียน (`registry.semester.start_date`–`end_date`) ที่ไม่อยู่ในช่วงวันหยุดของ `registry.school_calendar` × `timetable_entry` ของฉบับที่เผยแพร่อยู่ในวันนั้น ที่ `day_of_week` = `ISODOW` ของวันที่ |
+| คาบที่ต้องเช็ค | ทุกวันในภาคเรียน (`registry.semester.start_date`–`end_date`) ที่ไม่อยู่ในช่วงวันหยุดของ `registry.school_calendar` ซึ่งเป็นแถวที่ `education_level_id` ว่าง หรือตรงกับระดับชั้นของห้อง × `timetable_entry` ของฉบับที่เผยแพร่อยู่ในวันนั้น ที่ `day_of_week` = `ISODOW` ของวันที่ |
 | คาบที่ยังไม่เช็ค | คาบที่ต้องเช็ค ที่วันที่ไม่เกินวันนี้ และยังไม่มี `attendance_session` |
 | เวลาเรียน (%) รายนักเรียน × ห้องเรียนที่สอน | `attendance_record` ของ session `checked` · (present + late) ÷ จำนวนแถว |
 | ขาดได้อีก | `subject.hours_per_week` × จำนวนสัปดาห์ × (100 − `grading_policy.min_attendance_percent`)% ลบด้วยคาบที่ขาดและลาแล้ว |
@@ -191,6 +198,7 @@ erDiagram
 7. การแก้สถานะหลังบันทึกครั้งแรกต้องเพิ่มแถวใน `grade_change_log` ที่ `change_type = 'attendance'` ([ขอบเขต 2](02-grading.md)) · แก้จาก `absent` เป็น `present` ต้องมี `reason` อย่างน้อย 10 ตัวอักษร
 8. ครูประจำชั้น (`registry.classroom_homeroom_teacher`) ดูได้ทุกวิชาของห้องตน แต่แก้ไม่ได้
 9. เช็คชื่อย้อนหลังด้วย `fill_method` คัดลอกได้เฉพาะสถานะ `leave` และ `absent` จากคาบอื่นของห้องเดียวกันในวันเดียวกัน แล้วครูต้องยืนยันก่อนบันทึก
+10. กฎที่ใช้ข้อมูลของ B ได้แก่ ข้อ 3 วันหยุด ข้อ 5 ห้องของนักเรียนตามวันที่ และข้อ 8 ครูประจำชั้น ตรวจใน backend ด้วยข้อมูลจาก API ของ B · รายชื่อในหน้าเช็คชื่อแสดงเฉพาะนักเรียน `status = 'studying'` ตามกฎข้อ 5 ของ[ขอบเขต 0](00-core.md)
 10. บันทึกหรือยกเลิก `ms_waiver` ได้เฉพาะเมื่อ `class_subject.grading_status` เป็น `no_structure` หรือ `draft` · `makeup` จำกัดระดับผลการเรียนไม่เกิน 1
 
 ## 6. เทียบกับ ER เดิม (หัวข้อ 8 ใน er-data-dictionary.md)
@@ -207,5 +215,10 @@ erDiagram
 ## 7. คำถามที่ยังเปิดอยู่
 
 - **`no_class` ต้องมีใครอนุมัติไหม** ตอนนี้ครูผู้สอนบันทึกเองพร้อมเหตุผล ถ้าใช้บ่อยจะทำให้ตัวหารเล็กลงและเวลาเรียนสูงขึ้น อาจต้องให้งานวิชาการเห็นรายการนี้
-- **วันหยุดเฉพาะบางระดับ** เช่น ม.6 สอบ O-NET ทั้งวัน `registry.school_calendar` ใช้กับทั้งโรงเรียน ถ้าต้องการรายระดับ ต้องขอ B เพิ่มระดับชั้นในปฏิทิน
 - **ครูสอนแทน** ยังไม่ทำในรอบนี้ (2026-11-05) และยังไม่ตัดสินว่าใครเช็คชื่อในคาบสอนแทน ([grading/GLOSSARY.md](../../term1/prototype/grading/GLOSSARY.md#-ยังไม่ชัดเจน)) ถ้าให้ครูสอนแทนเช็ค กฎข้อ 1 ต้องยอมรับผู้ที่ไม่อยู่ใน `timetable_entry_teacher`
+
+### ตกลงกับทีม B แล้ว
+
+ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+
+- **วันหยุดเฉพาะบางระดับ** ใช้ `registry.school_calendar.education_level_id` แถวที่ว่างใช้กับทั้งโรงเรียน ดูหัวข้อวันหยุดในหัวข้อ 3

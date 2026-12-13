@@ -46,14 +46,15 @@
 
 ### ขอบเขต 0 ข้อมูลหลัก (8 + app_user ของฝ่ายทะเบียน)
 
-> **2026-11-11 (ฉบับที่ 2 ของฐานข้อมูล):** ตารางที่มี * ตัดออกจากฐานข้อมูลของเราแล้ว ใช้ตารางของ Team B แทน (`registry.*`) แต่ use case ยังต้องใช้ข้อมูลเหมือนเดิม และเพิ่ม `semester_setting` · `trait_item` / `student_trait_score` เหลือแค่อ่าน คิดวิเคราะห์ และเขียน (คุณลักษณะฯ ใช้ของ Team C) ดู [cross-team.md](../cross-team/cross-team.md)
+> **2026-11-11 (ฉบับที่ 2 ของฐานข้อมูล):** ตารางที่มี * ตัดออกจากฐานข้อมูลของเราแล้ว ใช้ตารางของ Team B แทน (`registry.*`) แต่ use case ยังต้องใช้ข้อมูลเหมือนเดิม และเพิ่ม `semester_setting` · `trait_item` / `student_trait_score` เหลือแค่อ่าน คิดวิเคราะห์ และเขียน (คุณลักษณะฯ ใช้ของ Team C) ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 | ตาราง | สถานะ | UC | หมายเหตุ |
 |---|---|---|---|
 | academic_year* → `registry.academic_year` | ✓ | UC-1, 4, 15, 16 | เลือกปีการศึกษา |
 | semester* → `registry.semester` + `semester_setting` | ✓ | UC-4, 12, 15 | เลือกภาคเรียน |
 | grade_level* → `registry.education_level` | ✓ | UC-1, 3 | ระดับชั้น |
-| learning_area | ✓ | UC-2 | กลุ่มสาระ |
+| learning_area | ✓ | UC-2 | กลุ่มสาระ · ทีม B ให้ใช้เป็นกลุ่มสาระของทั้งระบบ |
+| teacher_learning_area | 🆕 | UC-7 | ครูสังกัดกลุ่มสาระ เพิ่มเมื่อ 2026-12-13 · UC-7 ต้องเติมขั้นตอนกำหนดกลุ่มสาระของครู |
 | app_user* → `registry.app_user` | ✓ | ทุก UC | ครูผู้สอน / ครูฝ่ายวิชาการ · ตารางของฝ่ายทะเบียน (นอกขอบเขต) |
 | student* → `registry.student` | ✓ | UC-12, 15 | รายชื่อนักเรียน |
 | classroom* → `registry.classroom` | ✓ | UC-4, 12 | ห้องเรียน |

@@ -8,7 +8,8 @@ Stack ตามเล่ม: FastAPI + SQLAlchemy · PostgreSQL · Redis + Celer
 ## โครงสร้าง
 
 ```
-db/          ★ ฐานข้อมูล: ข้อตกลง, design/ (ขอบเขต 0–5), er/, cross-team/ (ข้อตกลงกับทีม B และ C)
+db/          ★ ฐานข้อมูลของทีม A: ข้อตกลง, design/ (ขอบเขต 0–5), er/
+cross-team/  งานข้ามทีมกับทีม B และ C แยกตามประเภท: db/ (ข้อตกลงฐานข้อมูล), docs/ (เล่มของทีมอื่น)
 docs/        เอกสารออกแบบที่ใช้เป็น requirement: use case, activity, state, algorithm, ADR
 plan/        แผนเทอม 2 และข้อเสนอแนะของอาจารย์
 term1/       งานเทอม 1 เก็บไว้อ้างอิง ไม่แก้อีก

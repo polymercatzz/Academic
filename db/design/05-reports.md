@@ -8,7 +8,9 @@
 
 > **2026-11-07:** เดิมขอบเขตนี้มีตารางเสริม 2 ตาราง ตัด `report_threshold` ออก (เกณฑ์ของหน้ารายงานเป็นค่าคงที่ในแอป ดูข้อ 2) และย้าย `curriculum_credit_requirement` ไป[ขอบเขต 1](01-curriculum.md#curriculum_credit_requirement--หน่วยกิตขั้นต่ำตามหลักสูตร) ส่วนคอลัมน์ `semester.remedial_deadline` ย้ายไป[ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน) (ฉบับที่ 2 อยู่ใน `semester_setting`)
 
-> **ฉบับที่ 2 (2026-11-11):** ปี ภาค ระดับชั้น และห้อง อ่านจากตารางของ Team B (`registry.*`) · กำหนดส่งผลและกำหนดสอบซ่อมอ่านจาก `semester_setting` · view ในขอบเขตนี้เป็นต้นทางของข้อมูลที่ทีมอื่นดึงไปใช้ด้วย ได้แก่ Team B (`v_student_result`, `fn_student_gpax()`, `v_credit_progress`, `v_grading_progress` สำหรับ ปพ.1 ตัดสินจบ และเลื่อนชั้น) และ Team C (`v_student_result`, `v_student_term_gpa`, `v_attendance_summary` สำหรับ ปพ.3–7) ดู [cross-team.md ข้อ 4](../cross-team/cross-team.md#4-ข้อมูลของเราที่ทีมอื่นดึงไปใช้) · คุณลักษณะอันพึงประสงค์ใช้ของ Team C แล้ว `v_student_development` ส่วนคุณลักษณะฯ ต้องดึงจาก C ([ข้อ 3](../cross-team/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c))
+> **ฉบับที่ 2 (2026-11-11):** ปี ภาค ระดับชั้น และห้อง อ่านจากตารางของ Team B (`registry.*`) · กำหนดส่งผลและกำหนดสอบซ่อมอ่านจาก `semester_setting` · view ในขอบเขตนี้เป็นต้นทางของข้อมูลที่ทีมอื่นดึงไปใช้ด้วย ได้แก่ Team B (`v_student_result`, `fn_student_gpax()`, `v_credit_progress`, `v_grading_progress` สำหรับ ปพ.1 ตัดสินจบ และเลื่อนชั้น) และ Team C (`v_student_result`, `v_student_term_gpa`, `v_attendance_summary` สำหรับ ปพ.3–7) ดู [cross-team.md ข้อ 4](../../cross-team/db/cross-team.md#4-ข้อมูลของเราที่ทีมอื่นดึงไปใช้) · คุณลักษณะอันพึงประสงค์ใช้ของ Team C แล้ว `v_student_development` ส่วนคุณลักษณะฯ ต้องดึงจาก C ([ข้อ 3](../../cross-team/db/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c))
+
+> **ฉบับที่ 3 (2026-12-13):** ทีม B ให้อ่านข้อมูลผ่าน Internal API เท่านั้น ฐานข้อมูลของเราไม่มีสิทธิ์ `SELECT` บน `registry.*` view และ function ในขอบเขตนี้จึงไม่ join ตารางของ B คืนเป็น id แล้ว backend เติมชื่อและตัวกรองจาก API ดูหัวข้อ 3.0 · `fn_student_gpax` รับรายการภาคเรียนแทนปี · `v_credit_progress` คิดแค่หน่วยกิตที่ได้ การเทียบเกณฑ์ทำใน backend ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
 ## 1. ที่มาในระบบจำลอง
 
@@ -68,7 +70,7 @@ flowchart LR
     AT --> AS
     CSI --> AS
     SR --> TG[v_student_term_gpa]
-    SR --> GPAX["fn_student_gpax(year)"]
+    SR --> GPAX["fn_student_gpax(semesters)"]
     SR --> CP[v_credit_progress]
     SR --> DIST[v_subject_grade_distribution]
     AR --> DIST
@@ -88,18 +90,27 @@ flowchart LR
     CC -.-> DEV
 ```
 
+### 3.0 การใช้ข้อมูลของ Team B
+
+ฐานข้อมูลของเรามีแค่สิทธิ์ `REFERENCES` บนตาราง `registry.*` ไม่มี `SELECT` view และ function ในหัวข้อนี้จึงใช้ได้เฉพาะตารางใน schema `academic`
+
+| งาน | วิธี |
+|---|---|
+| คอลัมน์ที่เป็นของ B เช่น ปีการศึกษา `semester_no` ระดับชั้น ชื่อห้อง ชื่อนักเรียน ชื่อครู | view คืนเฉพาะ id ได้แก่ `semester_id` `classroom_id` `student_id` `user_id` แล้ว backend เติมจาก API ของ B |
+| กรองตามปี ระดับชั้น หรือห้อง | backend ขอรายการ `semester_id` หรือ `classroom_id` ที่ตรงเงื่อนไขจาก API ก่อน แล้วกรอง view ด้วย `= ANY(...)` |
+| กรองนักเรียนตามสถานะ | backend ใช้ `status` จาก API ตามกฎข้อ 5 ของ[ขอบเขต 0](00-core.md) |
+| ลดจำนวนครั้งที่เรียก API | backend เก็บข้อมูลของ B ที่เปลี่ยนไม่บ่อยไว้ใน Redis เช่น ภาคเรียน ระดับชั้น ห้อง และรายชื่อห้อง |
+
 ### 3.1 view พื้นฐาน
 
 #### `v_class_subject_info` — ห้องเรียนที่สอนพร้อมข้อมูลที่ใช้กรอง
 
-ทุกหน้ารายงานกรองด้วย ปี ภาค ระดับชั้น ห้อง แผน กลุ่มสาระ ครู และวิชา view นี้รวมคอลัมน์เหล่านี้ไว้แถวเดียว
+ทุกหน้ารายงานกรองด้วย ปี ภาค ระดับชั้น ห้อง แผน กลุ่มสาระ ครู และวิชา view นี้รวมคอลัมน์ฝั่งเราไว้แถวเดียว ตัวกรองที่เป็นข้อมูลของ B ใช้วิธีในหัวข้อ 3.0
 
 | คอลัมน์ | ที่มา |
 |---|---|
 | class_subject_id, grading_status | `class_subject` |
-| academic_year, semester_id, semester_no | `registry.semester` |
-| education_level_id, level_name (`ม.2`), education_stage_id | `registry.classroom` → `registry.education_level` |
-| classroom_id, classroom_name (`ม.2/1`) | `registry.classroom` |
+| semester_id, classroom_id | `class_subject` · ปีการศึกษา `semester_no` ระดับชั้น และชื่อห้อง backend เติมจาก API ของ B |
 | study_plan_id, plan_name | `study_plan_subject` → `study_plan` |
 | subject_id, subject_code, subject_name, subject_type, credit, learning_area_id | `subject` |
 | primary_teacher_id, teacher_ids (array) | `class_subject_teacher` |
@@ -129,13 +140,13 @@ flowchart LR
 
 GPA นับเฉพาะ `is_final` และวิชาที่มีระดับ 0–4 (รวม 0) ไม่นับ ร และวิชากิจกรรม ตรงกับ `calculateWeightedGpa()` ใน [record-report.js](../../term1/prototype/assets/academic-report/js/modules/record-report.js) · หลังสอบซ่อม `student_subject_result.grade_result` ถูกอัปเดตเป็นระดับใหม่ GPA จึงใช้ระดับหลังสอบซ่อม
 
-#### `fn_student_gpax(p_end_year SMALLINT)` — GPAX สะสม
+#### `fn_student_gpax(p_semester_ids INTEGER[])` — GPAX สะสม
 
-function ที่คืนตาราง (student_id, gpax, registered_credits, earned_credits, failed_subjects) โดยคิดแบบเดียวกับ `v_student_term_gpa` แต่รวมทุกภาคที่ `academic_year <= p_end_year` หน้าระเบียนสะสมใช้ปีที่เลือกเป็นปีสิ้นสุด ("ผลสะสมถึงปีการศึกษา …") จึงต้องรับปีเป็นพารามิเตอร์ ทำเป็น view ธรรมดาไม่ได้
+function ที่คืนตาราง (student_id, gpax, registered_credits, earned_credits, failed_subjects) โดยคิดแบบเดียวกับ `v_student_term_gpa` แต่รวมทุกภาคใน `p_semester_ids` หน้าระเบียนสะสมใช้ปีที่เลือกเป็นปีสิ้นสุด ("ผลสะสมถึงปีการศึกษา …") backend ขอรายการ `semester_id` ของทุกภาคจนถึงปีนั้นจาก API ของ B แล้วส่งเข้ามา เพราะปีการศึกษาของภาคอยู่ในตารางของ B ฉบับที่ 2 เคยรับเป็นปี `p_end_year`
 
 #### `v_credit_progress` — หน่วยกิตรายกลุ่มสาระเทียบกับเกณฑ์
 
-นักเรียน × กลุ่มสาระ × ประเภทวิชา: earned_credits จาก `v_student_result` (`is_final`, `grade_value >= 1`) เทียบกับ `curriculum_credit_requirement` ([ขอบเขต 1](01-curriculum.md)) ของหลักสูตรที่ห้องปัจจุบันของนักเรียนใช้ ได้ missing_credits
+นักเรียน × กลุ่มสาระ × ประเภทวิชา: earned_credits จาก `v_student_result` (`is_final`, `grade_value >= 1`) · การเทียบกับ `curriculum_credit_requirement` ([ขอบเขต 1](01-curriculum.md)) ทำใน backend เพราะต้องรู้ห้องปัจจุบันของนักเรียนจาก API ของ B ก่อน จึงหาหลักสูตรได้ ผลคือ missing_credits
 
 ### 3.3 สรุปรายวิชาและอันดับ
 
@@ -218,7 +229,7 @@ function ที่คืนตาราง (student_id, gpax, registered_credits
 - **index ที่รายงานต้องใช้** (นอกเหนือจาก PK / UK)
   - `student_subject_result (student_id)` สำหรับ GPA / GPAX รายคน
   - `attendance_record (student_id)` และ `attendance_session (class_subject_id, class_date)`
-  - `class_subject (semester_id)`, (ห้องเรียนเป็นของ Team B ถ้า sync สำเนาเข้ามา ต้องมี index `(academic_year, education_level_id)`)
+  - `class_subject (semester_id)` และ `class_subject (classroom_id)` สำหรับกรองด้วยรายการ id ที่ได้จาก API ของ B
   - `remedial_attempt (student_subject_result_id, attempt_no DESC)` สำหรับหาครั้งล่าสุด
 - การจำตัวกรองที่ค้นล่าสุดอยู่ในเบราว์เซอร์ (`AcademicLayout.lastSearch()`) ไม่ต้องเก็บในฐานข้อมูล
 

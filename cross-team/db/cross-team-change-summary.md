@@ -4,7 +4,7 @@
 > **ถึง:** Team B (ระบบบริหารข้อมูลหลักและงานทะเบียน + IAM) และ Team C (Student Care Track)
 >
 > เอกสารนี้สรุปว่า Team A แก้การออกแบบฐานข้อมูลอะไรไปแล้วตามข้อตกลงล่าสุด แต่ละทีมต้องแก้อะไร และยังมีอะไรต้องตกลงกัน
-> รายละเอียดเต็มอยู่ใน repo ของ Team A: `db/cross-team/cross-team.md` และ `db/design/00-core.md` – `05-reports.md`
+> รายละเอียดเต็มอยู่ใน repo ของ Team A: `cross-team/db/cross-team.md` และ `db/design/00-core.md` – `05-reports.md`
 
 ## 1. ข้อตกลงที่ได้แล้ว
 

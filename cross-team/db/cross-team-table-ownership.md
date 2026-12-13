@@ -2,9 +2,9 @@
 
 > **ฉบับที่ 2 (2026-11-11)** ปรับตามข้อตกลงกับ Team B และ Team C · ฉบับแรกเป็นข้อเสนอ ฉบับนี้ระบุว่าอะไรตกลงแล้ว อะไรยังเปิดอยู่
 >
-> - **Team A (ระบบของเรา)**: [รายงานฉบับขอสอบ (Final report)](../../docs/) ดูแลหลักสูตร ตารางสอน เช็คชื่อ บันทึกคะแนน และรายงาน
-> - **Team B**: [DEVELOPMENT OF MASTER DATA AND REGISTRATION MANAGEMENT SYSTEM FOR SCHOOLS.pdf](DEVELOPMENT%20OF%20MASTER%20DATA%20AND%20REGISTRATION%20MANAGEMENT%20SYSTEM%20FOR%20SCHOOLS.pdf) เป็นเจ้าของข้อมูลหลัก (นักเรียน ห้องเรียน ปีการศึกษา ระดับชั้น บุคลากร อาคารสถานที่ ปฏิทิน) และ IAM · ออก ปพ.1, ปพ.2
-> - **Team C**: [Student Care Track.pdf](Student%20Care%20Track.pdf) ดูแลเยี่ยมบ้าน พฤติกรรม คัดกรอง แบบประเมิน และ**คุณลักษณะอันพึงประสงค์** · ออก ปพ.3–7 และบัตรนักเรียน
+> - **Team A (ระบบของเรา)**: [รายงานฉบับขอสอบ (Final report)](../../term1/report/) ดูแลหลักสูตร ตารางสอน เช็คชื่อ บันทึกคะแนน และรายงาน
+> - **Team B**: [DEVELOPMENT OF MASTER DATA AND REGISTRATION MANAGEMENT SYSTEM FOR SCHOOLS.pdf](../docs/DEVELOPMENT%20OF%20MASTER%20DATA%20AND%20REGISTRATION%20MANAGEMENT%20SYSTEM%20FOR%20SCHOOLS.pdf) เป็นเจ้าของข้อมูลหลัก (นักเรียน ห้องเรียน ปีการศึกษา ระดับชั้น บุคลากร อาคารสถานที่ ปฏิทิน) และ IAM · ออก ปพ.1, ปพ.2
+> - **Team C**: [Student Care Track.pdf](../docs/Student%20Care%20Track.pdf) ดูแลเยี่ยมบ้าน พฤติกรรม คัดกรอง แบบประเมิน และ**คุณลักษณะอันพึงประสงค์** · ออก ปพ.3–7 และบัตรนักเรียน
 >
 > รายละเอียดฝั่งฐานข้อมูลของเราอยู่ที่ [docs/database/cross-team.md](cross-team.md)
 

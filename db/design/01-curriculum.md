@@ -2,7 +2,9 @@
 
 > **สถานะ:** ร่าง (2026-11-03) · อ้างตารางจาก [ขอบเขต 0](00-core.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 2 (2026-11-11):** ระดับชั้น ห้องเรียน ภาคเรียน นักเรียน และผู้ใช้ เปลี่ยนไปอ้างตารางของ Team B (`registry.*`) ตาม [cross-team.md](../cross-team/cross-team.md) · ห้องรู้แผนการเรียนจาก `registry.classroom.study_program_id` ของ B แทน `classroom.study_plan_id` เดิม จึงเพิ่ม `study_plan.study_program_id` · `curriculum.education_level` เปลี่ยนเป็น `education_stage_id` · `subject` และ `curriculum_credit_requirement` เป็นข้อมูลที่ B ใช้ออก ปพ.1 และตัดสินจบ
+> **ฉบับที่ 2 (2026-11-11):** ระดับชั้น ห้องเรียน ภาคเรียน นักเรียน และผู้ใช้ เปลี่ยนไปอ้างตารางของ Team B (`registry.*`) ตาม [cross-team.md](../../cross-team/db/cross-team.md) · ห้องรู้แผนการเรียนจาก `registry.classroom.study_program_id` ของ B แทน `classroom.study_plan_id` เดิม จึงเพิ่ม `study_plan.study_program_id` · `curriculum.education_level` เปลี่ยนเป็น `education_stage_id` · `subject` และ `curriculum_credit_requirement` เป็นข้อมูลที่ B ใช้ออก ปพ.1 และตัดสินจบ
+>
+> **ฉบับที่ 3 (2026-12-13):** `curriculum.start_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
 รายวิชา หลักสูตร แผนการเรียน และสิ่งที่ได้จากการนำแผนไปใช้กับห้องในแต่ละภาค คือ **ห้องเรียนที่สอน** กับครูผู้สอน รวมถึงชุมนุม ขอบเขตนี้เป็นจุดเริ่มของทั้งการบันทึกคะแนน (ขอบเขต 2) และตารางสอน (ขอบเขต 3)
 
@@ -91,7 +93,7 @@ erDiagram
     curriculum {
         INTEGER curriculum_id PK
         VARCHAR curriculum_name
-        SMALLINT start_year FK
+        INTEGER start_year FK
         INTEGER education_stage_id FK
         VARCHAR status
         TIMESTAMPTZ published_at
@@ -164,7 +166,7 @@ erDiagram
         INTEGER education_level_id PK
     }
     registry_academic_year {
-        SMALLINT academic_year PK
+        INTEGER academic_year PK
     }
     registry_semester {
         INTEGER semester_id PK
@@ -248,7 +250,7 @@ erDiagram
 |---|---|---|---|---|
 | curriculum_id | INTEGER | PK | N | รหัส |
 | curriculum_name | VARCHAR(200) | | N | เช่น `หลักสูตรสถานศึกษา ระดับมัธยมศึกษาตอนต้น` |
-| start_year | SMALLINT | FK → registry.academic_year | N | ปีการศึกษาที่เริ่มใช้ |
+| start_year | INTEGER | FK → registry.academic_year | N | ปีการศึกษาที่เริ่มใช้ |
 | education_stage_id | INTEGER | FK → registry.education_stage | N | ม.ต้น / ม.ปลาย (เดิมคอลัมน์ `education_level` ค่า `lower_secondary` · `upper_secondary`) |
 | status | VARCHAR(20) | | N | `draft` ฉบับร่าง · `active` ใช้งานอยู่ · `inactive` ปิดใช้งาน |
 | published_at | TIMESTAMPTZ | | Y | เวลาที่ประกาศใช้ |

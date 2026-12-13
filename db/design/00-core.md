@@ -1,10 +1,12 @@
 # ขอบเขต 0 — ข้อมูลหลักที่ใช้ร่วมกัน
 
-> **สถานะ:** ร่าง (2026-11-03) · **ฉบับที่ 2 (2026-11-11)** เปลี่ยนไปใช้ข้อมูลหลักของ Team B ตาม [cross-team.md](../cross-team/cross-team.md) · ข้อตกลงการตั้งชื่อและชนิดข้อมูลอยู่ที่ [README.md](../README.md#ข้อตกลง)
+> **สถานะ:** ร่าง (2026-11-03) · **ฉบับที่ 2 (2026-11-11)** เปลี่ยนไปใช้ข้อมูลหลักของ Team B ตาม [cross-team.md](../../cross-team/db/cross-team.md) · ข้อตกลงการตั้งชื่อและชนิดข้อมูลอยู่ที่ [README.md](../README.md#ข้อตกลง)
+>
+> **ฉบับที่ 3 (2026-12-13):** ชื่อคอลัมน์ของ Team B ตรงกับ ER v3 เช่น `level_name_th` และ `first_name_th` · `academic_year` เป็น INTEGER · ตามคำตอบของทีม B วันเดียวกัน: อ่านข้อมูลของ B ผ่าน Internal API เท่านั้น · ตัด `learning_area.department_id` เพราะ B ให้ใช้ `learning_area` เป็นกลุ่มสาระแทน `department` · 🆕 `teacher_learning_area` · ค่าสถานะนักเรียน สิทธิ์ และ `display_name` ตกลงแล้ว ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
 ข้อมูลที่ทุกโมดูลอ้างถึง ได้แก่ ปีการศึกษา ภาคเรียน ระดับชั้น กลุ่มสาระ นักเรียน ห้องเรียน ครูประจำชั้น และผู้ใช้
 
-**ตั้งแต่ฉบับที่ 2 ข้อมูลส่วนใหญ่ในขอบเขตนี้เป็นของ Team B** (schema `registry`) ระบบของเราอ่านอย่างเดียว ขอบเขตนี้เหลือตารางของเราเอง 2 ตาราง คือ `learning_area` และ `semester_setting` ส่วนตารางของ B ระบุไว้ในหัวข้อ 3.2 เฉพาะฟิลด์ที่เราใช้ (ไม่ใช่นิยามเต็ม นิยามเต็มอยู่ในรายงานของ B)
+**ตั้งแต่ฉบับที่ 2 ข้อมูลส่วนใหญ่ในขอบเขตนี้เป็นของ Team B** (schema `registry`) ระบบของเราอ่านอย่างเดียว ขอบเขตนี้มีตารางของเราเอง 3 ตาราง คือ `learning_area` `teacher_learning_area` และ `semester_setting` ส่วนตารางของ B ระบุไว้ในหัวข้อ 3.2 เฉพาะฟิลด์ที่เราใช้ (ไม่ใช่นิยามเต็ม นิยามเต็มอยู่ในรายงานของ B)
 
 ## 1. ที่มาในระบบจำลอง
 
@@ -33,7 +35,8 @@ erDiagram
     registry_classroom ||--o{ registry_classroom_homeroom_teacher : "มีครูประจำชั้น"
     registry_employee ||--o{ registry_classroom_homeroom_teacher : "เป็นครูประจำชั้น"
     registry_employee ||--o| registry_app_user : "บัญชีผู้ใช้"
-    registry_department |o--o{ learning_area : "สังกัด (รอตกลง)"
+    learning_area ||--o{ teacher_learning_area : "มีครู"
+    registry_app_user ||--o{ teacher_learning_area : "สังกัดกลุ่มสาระ"
 
     learning_area {
         INTEGER learning_area_id PK
@@ -41,7 +44,12 @@ erDiagram
         VARCHAR area_name UK
         VARCHAR area_type
         SMALLINT sequence
-        INTEGER department_id FK "รอตกลง"
+    }
+    teacher_learning_area {
+        INTEGER teacher_learning_area_id PK
+        INTEGER user_id FK "registry.app_user"
+        INTEGER learning_area_id FK
+        BOOLEAN is_head
     }
     semester_setting {
         INTEGER semester_id PK,FK
@@ -50,12 +58,12 @@ erDiagram
         DATE unavailability_deadline
     }
     registry_academic_year {
-        SMALLINT academic_year PK "พ.ศ."
+        INTEGER academic_year PK "พ.ศ."
         BOOLEAN is_active
     }
     registry_semester {
         INTEGER semester_id PK
-        SMALLINT academic_year FK
+        INTEGER academic_year FK
         SMALLINT semester_no
         DATE start_date
         DATE end_date
@@ -64,12 +72,12 @@ erDiagram
     registry_education_stage {
         INTEGER education_stage_id PK
         VARCHAR stage_code UK
-        VARCHAR th_stage_name
+        VARCHAR stage_name_th
     }
     registry_education_level {
         INTEGER education_level_id PK
         VARCHAR level_code UK
-        VARCHAR th_level_name
+        VARCHAR level_name_th
         INTEGER education_stage_id FK
         INTEGER next_education_level_id FK
     }
@@ -84,14 +92,15 @@ erDiagram
     }
     registry_classroom {
         INTEGER classroom_id PK
-        SMALLINT academic_year FK
+        INTEGER academic_year FK
         INTEGER education_level_id FK
         SMALLINT room_no
+        VARCHAR display_name "B เพิ่ม"
         INTEGER study_program_id FK
         INTEGER school_room_id FK
     }
     registry_student_class_history {
-        INTEGER history_id PK
+        INTEGER student_class_history_id PK
         INTEGER student_id FK
         INTEGER classroom_id FK
         SMALLINT class_no
@@ -105,9 +114,9 @@ erDiagram
     }
     registry_employee {
         INTEGER employee_id PK
-        VARCHAR th_title
-        VARCHAR th_first_name
-        VARCHAR th_last_name
+        VARCHAR title_th
+        VARCHAR first_name_th
+        VARCHAR last_name_th
     }
     registry_app_user {
         INTEGER user_id PK
@@ -115,17 +124,13 @@ erDiagram
         VARCHAR access_role
         BOOLEAN is_active
     }
-    registry_department {
-        INTEGER department_id PK
-        VARCHAR department_code UK
-    }
 ```
 
 ## 3. Data dictionary
 
 รูปแบบคอลัมน์: **ฟิลด์ · ชนิดข้อมูล · คีย์ · Null · คำอธิบาย / ค่าที่เป็นไปได้** · ทุกตารางที่แก้ไขได้มี `created_at`, `updated_at` (`TIMESTAMPTZ NOT NULL DEFAULT now()`) ซึ่งไม่ได้เขียนซ้ำในแต่ละตาราง
 
-FK ที่ชี้ไป `registry.*` เขียนเป็น FK ปกติ ถ้าตกลงว่าเรียก API แทนการ sync สำเนา (คำถามเปิดข้อ 4 ใน [cross-team.md](../cross-team/cross-team.md#5-คำถามที่ยังเปิดอยู่)) FK เหล่านี้จะกลายเป็นการตรวจในแอป
+**การเข้าถึงข้อมูลของ B** ตกลงเมื่อ 13 ธ.ค. 2569 FK ที่ชี้ไป `registry.*` เป็น FK จริงในฐานข้อมูล ใช้ `ON DELETE RESTRICT` ทุกตัว ทีม B ให้ role ของเราแค่สิทธิ์ `USAGE` บน schema และ `REFERENCES` บนตารางที่อ้าง **ไม่มีสิทธิ์ `SELECT`** การอ่านข้อมูลของ B ทุกอย่าง เช่น ชื่อ สถานะ ห้องของนักเรียน วันหยุด และภาคปัจจุบัน ทำผ่าน Internal API ของ B ใน backend เท่านั้น view และ function ของเราจึง join ตาราง `registry.*` ไม่ได้ ให้คืนเป็น id แล้ว backend เติมข้อมูลจาก API
 
 ### 3.1 ตารางของเรา
 
@@ -138,13 +143,29 @@ FK ที่ชี้ไป `registry.*` เขียนเป็น FK ปก�
 | area_name | VARCHAR(100) | UK | N | `ภาษาไทย`, `คณิตศาสตร์`, `วิทยาศาสตร์และเทคโนโลยี`, … |
 | area_type | VARCHAR(20) | | N | `learning_area` 8 กลุ่มสาระ · `activity` กิจกรรมพัฒนาผู้เรียน |
 | sequence | SMALLINT | | N | ลำดับการแสดงผล |
-| department_id | INTEGER | FK → registry.department | Y | กลุ่มสาระ / แผนกของ B ที่ตรงกัน ใช้กรองครูตามกลุ่มสาระ **(รอตกลงกับ B)** |
 | | | CHECK (`area_type IN ('learning_area', 'activity')`) | | |
 
-- ใช้จัดหมวด `subject` ตามหลักสูตรแกนกลาง จึงยังเป็นของเรา แม้ B จะมี `registry.department` (แผนก/กลุ่มสาระที่ครูสังกัด)
+- ใช้จัดหมวด `subject` ตามหลักสูตรแกนกลาง ทีม B ตกลงให้ตารางนี้เป็นกลุ่มสาระของทั้งระบบ ส่วน `registry.department` ใช้แบ่งฝ่ายงานของโรงเรียน เช่น ฝ่ายทะเบียน
 - มี `activity` เพราะในระบบจำลองครูบางคนสังกัดกลุ่มกิจกรรมพัฒนาผู้เรียน (อ.สุนิสา ใน [personas.md](../../docs/personas.md)) และรายงานแยกกิจกรรมเป็นกลุ่มของตัวเอง
 - ตัวอักษรนำหน้ารหัสวิชา (ท ค ว …) ไม่ได้เก็บเป็นรหัสกลุ่มสาระ เพราะกลุ่มภาษาต่างประเทศมีหลายตัวอักษร (อ จ ญ ฝ) เรื่องนี้อยู่ในขอบเขต 1
-- สังกัดของครูอ่านจาก `registry.job_detail.department_id` ไม่ได้เก็บฝั่งเรา (เดิมเป็น `app_user.learning_area_id`)
+- ครูสังกัดกลุ่มสาระไหนเก็บใน `teacher_learning_area` ด้านล่าง
+
+#### `teacher_learning_area` — ครูสังกัดกลุ่มสาระ
+
+🆕 ฉบับที่ 3 ทีม B ให้ใช้ `learning_area` ของเราเป็นกลุ่มสาระ แทน `registry.department` สังกัดกลุ่มสาระของครูจึงต้องเก็บฝั่งเรา
+
+| ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
+|---|---|---|---|---|
+| teacher_learning_area_id | INTEGER | PK | N | รหัส |
+| user_id | INTEGER | FK → registry.app_user | N | ครู |
+| learning_area_id | INTEGER | FK → learning_area | N | กลุ่มสาระที่สังกัด |
+| is_head | BOOLEAN | | N | เป็นหัวหน้ากลุ่มสาระหรือไม่ ค่าเริ่มต้น `false` |
+| | | UK (`user_id`, `learning_area_id`) | | ครูคนเดียวสังกัดได้หลายกลุ่มสาระ แต่ไม่ซ้ำกลุ่มเดิม |
+| | | UK (`learning_area_id`) WHERE `is_head` | | กลุ่มสาระหนึ่งมีหัวหน้าได้คนเดียว |
+
+- ใช้ `user_id` ให้เหมือน FK เรื่องครูตัวอื่นของเรา
+- ใช้กรองครูตามกลุ่มสาระในหน้ารายงานและหน้าจัดตารางสอน
+- ไม่เก็บช่วงเวลา ครูย้ายกลุ่มสาระให้แก้แถวเดิม ประวัติย้อนหลังไม่ได้ใช้ในรายงาน
 
 #### `semester_setting` — ค่าตั้งค่างานวิชาการของภาคเรียน
 
@@ -165,29 +186,42 @@ FK ที่ชี้ไป `registry.*` เขียนเป็น FK ปก�
 
 | ตารางของ B | ฟิลด์ที่เราใช้ | ใช้ทำอะไร | แทนตารางเดิมของเรา |
 |---|---|---|---|
-| `registry.academic_year` (`AcademicYears`) | `academic_year` (SMALLINT, PK = ปี พ.ศ. ตามที่ B ตกลงเปลี่ยน), `is_active` | เป้าหมาย FK `academic_year` ในทุกขอบเขต · B ไม่มี `start_date` / `end_date` ให้คำนวณจาก `MIN(start_date)` / `MAX(end_date)` ของ `registry.semester` ในปีนั้น | `academic_year` |
-| `registry.semester` (`Semesters`) | `semester_id`, `academic_year`, `semester_no`, `start_date`, `end_date`, `is_current` (B เพิ่ม) | เป้าหมาย FK `semester_id` · ภาคเรียนปัจจุบันของทุกระบบ (แทน `CURRENT_TERM` ในระบบจำลอง) | `semester` |
-| `registry.education_level` (`EducationLevels`) | `education_level_id`, `level_code`, `th_level_name` (`ม.1`), `education_stage_id`, `next_education_level_id` | ระดับชั้น · เป้าหมาย FK `education_level_id` (เดิม `grade_level_id`) | `grade_level` |
-| `registry.education_stage` (`EducationStage`) | `education_stage_id`, `stage_code` (`LOWER_SECONDARY`, `UPPER_SECONDARY`), `th_stage_name` | ม.ต้น / ม.ปลาย · แยกหลักสูตรและเกณฑ์การตัดสินผล (เดิมคอลัมน์ `grade_level.education_level`) | คอลัมน์ `education_level` |
-| `registry.student` (`Student`) | `student_id`, `student_code`, `prefix`, `first_name_th`, `last_name_th`, `status`, `status_effective_date` | ชื่อนักเรียนในทุกหน้า · สถานะใช้กรองทะเบียนสะสม | `student` |
-| `registry.classroom` (`Classroom`) | `classroom_id`, `academic_year`, `education_level_id`, `room_no`, `study_program_id`, `school_room_id` | ห้องเรียนของปีการศึกษา · ชื่อที่แสดง `ม.2/1` = `th_level_name` + `/` + `room_no` · `study_program_id` ใช้หาแผนการเรียน (ขอบเขต 1) · `school_room_id` คือห้องประจำ (ขอบเขต 3) | `classroom` |
+| `registry.academic_year` (`AcademicYears`) | `academic_year` (INTEGER, PK = ปี พ.ศ. ตามที่ B ตกลงเปลี่ยน), `is_active` | เป้าหมาย FK `academic_year` ในทุกขอบเขต · B ไม่มี `start_date` / `end_date` ให้คำนวณจาก `MIN(start_date)` / `MAX(end_date)` ของ `registry.semester` ในปีนั้น | `academic_year` |
+| `registry.semester` (`Semesters`) | `semester_id`, `academic_year`, `semester_no`, `start_date`, `end_date`, `is_current` (B เพิ่ม) | เป้าหมาย FK `semester_id` · ภาคเรียนปัจจุบันของทุกระบบ แทน `CURRENT_TERM` ในระบบจำลอง · B เป็นผู้เปลี่ยน `is_current` คนเดียว เราอ่านจาก API ไม่เก็บสำเนา | `semester` |
+| `registry.education_level` (`EducationLevels`) | `education_level_id`, `level_code`, `level_name_th` (`ม.1`), `education_stage_id`, `next_education_level_id` | ระดับชั้น · เป้าหมาย FK `education_level_id` (เดิม `grade_level_id`) | `grade_level` |
+| `registry.education_stage` (`EducationStage`) | `education_stage_id`, `stage_code` (`LOWER_SECONDARY`, `UPPER_SECONDARY`), `stage_name_th` | ม.ต้น / ม.ปลาย · แยกหลักสูตรและเกณฑ์การตัดสินผล (เดิมคอลัมน์ `grade_level.education_level`) | คอลัมน์ `education_level` |
+| `registry.student` (`Student`) | `student_id`, `student_code`, `prefix`, `first_name_th`, `last_name_th`, `status`, `status_effective_date` | ชื่อนักเรียนในทุกหน้า · `status` มี 5 ค่า คือ `studying` กำลังศึกษา `suspended` พักการเรียน `transferred` ย้ายออก `resigned` ลาออก `graduated` จบ ดูกฎข้อ 5 | `student` |
+| `registry.classroom` (`Classroom`) | `classroom_id`, `academic_year`, `education_level_id`, `room_no`, `display_name`, `study_program_id`, `school_room_id` | ห้องเรียนของปีการศึกษา · ชื่อที่แสดงใช้ `display_name` ถ้ามี ไม่มีจึงใช้ `level_name_th` + `/` + `room_no` เช่น `ม.2/1` · `study_program_id` เป็น NOT NULL ทุกห้องหาแผนการเรียนได้ · `study_program_id` ใช้หาแผนการเรียน (ขอบเขต 1) · `school_room_id` คือห้องประจำ (ขอบเขต 3) | `classroom` |
 | `registry.student_class_history` (`StudentClassHistory`) | `student_id`, `classroom_id`, `class_no`, `start_date`, `end_date` | นักเรียนในห้องและเลขที่ · **หาห้องตามวันที่** (ห้องของนักเรียน ณ วันที่ X = แถวที่ `start_date <= X` และ `end_date IS NULL OR end_date >= X`) | `student_classroom` |
 | `registry.classroom_homeroom_teacher` (`ClassroomHomeroomTeacher`) | `classroom_id`, `employee_id` | ครูประจำชั้น · หน้าเช็คชื่อและรายงานการเข้าเรียน | `homeroom_teacher` |
 | `registry.app_user` (`User`) | `user_id`, `employee_id`, `access_role`, `is_active` | เป้าหมาย FK ของครูผู้สอน ผู้บันทึก ผู้อนุมัติ ในทุกขอบเขต (คอลัมน์ฝั่งเรายังชื่อ `user_id`) | `app_user` |
-| `registry.employee` (`Employees`) | `th_title`, `th_first_name`, `th_last_name` | ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
-| `registry.job_detail` (`JobDetails`) + `registry.position` + `registry.department` | `position_id`, `department_id`, `work_status` | ตำแหน่ง สังกัด และสถานะการทำงานของครู (ครูที่ออกแล้วมอบหมายสอนไม่ได้) | `app_user.position`, `learning_area_id`, `status` |
-| `registry.permission` + `registry.user_permission` | `permission_key` | แยกสิทธิ์ครูผู้สอนกับครูฝ่ายวิชาการ **(วิธี map รอตกลง)** | `role`, `user_role` |
+| `registry.employee` (`Employees`) | `title_th`, `first_name_th`, `last_name_th` | ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
+| `registry.job_detail` (`JobDetails`) + `registry.position` | `position_id`, `work_status` | ตำแหน่งและสถานะการทำงานของครู ครูที่ออกแล้วมอบหมายสอนไม่ได้ · สังกัดกลุ่มสาระเก็บใน `teacher_learning_area` ของเรา | `app_user.position`, `status` |
+| `registry.permission` + `registry.user_permission` | `permission_key` | สิทธิ์ `academic_teach` ครูผู้สอน และ `academic_manage` ครูฝ่ายวิชาการ · backend อ่านจาก claim `permissions` ใน Token ที่ B ออก อ้างด้วย `permission_key` ไม่ใช้ id | `role`, `user_role` |
 
-**ชนิดของ FK:** PK ของ B เป็น `SERIAL` (INTEGER) ยกเว้น `registry.academic_year` ที่เป็นปี พ.ศ. (SMALLINT) FK ฝั่งเราจึงเป็น INTEGER ทั้งหมด ยกเว้น `academic_year` · เดิม `grade_level_id` เป็น SMALLINT เปลี่ยนเป็น `education_level_id INTEGER`
+**ชนิดของ FK:** PK ของทุกทีมเป็น `INTEGER GENERATED BY DEFAULT AS IDENTITY` ตามหัวข้อ "คีย์หลัก" ใน [README.md](../README.md#ข้อตกลง) `registry.academic_year` ใช้ปี พ.ศ. เป็น PK ชนิด INTEGER FK ฝั่งเราจึงเป็น INTEGER ทั้งหมด รวมถึง `academic_year` · เดิม `grade_level_id` เป็น SMALLINT เปลี่ยนเป็น `education_level_id INTEGER`
 
 ## 4. กฎทางธุรกิจ (ใช้ constraint ไม่ได้)
 
 1. ตั้ง `semester_setting` ได้เฉพาะภาคเรียนที่มีใน `registry.semester` · `grade_submission_deadline` ต้องอยู่ระหว่าง `start_date` กับ `end_date` ของภาค หรือไม่เกินกี่วันหลังปิดภาคตามที่งานวิชาการกำหนด
 2. ข้อมูลของ B แก้จากระบบเราไม่ได้ ถ้าพบข้อมูลผิด (เช่น เลขที่ซ้ำ) ต้องแจ้ง B
 3. ครูผู้สอน ครูประจำชั้น และผู้บันทึกต้องมี `registry.app_user.is_active` และ `registry.job_detail.work_status` เป็นทำงานอยู่
-4. นักเรียนที่ย้ายออกหรือจบแล้ว แถวใน `registry.student_class_history` ของปีเก่าต้องไม่ถูกลบ เพราะผลการเรียนย้อนหลังอ้างถึง (ต้องตกลงกับ B)
+4. นักเรียนที่ย้ายออกหรือจบแล้ว แถวใน `registry.student_class_history` ของปีเก่าต้องไม่ถูกลบ เพราะผลการเรียนย้อนหลังอ้างถึง ทีม B ยืนยันแล้ว และ FK ที่ชี้ไป `registry` ใช้ `ON DELETE RESTRICT`
+5. หน้าเช็คชื่อและหน้ากรอกคะแนนแสดงเฉพาะนักเรียน `status = 'studying'` · รายงานและผลการเรียนย้อนหลังแสดงทุกสถานะ เพราะผลของนักเรียนที่ย้ายออกหรือจบแล้วยังต้องดูได้
+6. ภาคเรียนที่ B สร้างแล้วแต่ยังไม่มีแถวใน `semester_setting` หน้าจอของครูฝ่ายวิชาการต้องเตือนให้ตั้งค่า ระหว่างนั้นถือว่ายังไม่มีกำหนดส่งผลการเรียน กำหนดสอบซ่อม และวันปิดรับเวลาไม่ว่าง
+7. ข้อมูลของ B ที่ต้องใช้ตรวจกฎ เช่น สถานะครูในข้อ 3 อ่านผ่าน API ใน backend ตรวจด้วย trigger ในฐานข้อมูลไม่ได้ เพราะไม่มีสิทธิ์ `SELECT`
 
 ## 5. เทียบกับฉบับก่อน
+
+### ฉบับที่ 3 (2026-12-13) เทียบกับฉบับที่ 2
+
+| ฉบับที่ 2 | ฉบับที่ 3 | เหตุผล |
+|---|---|---|
+| `th_level_name`, `th_stage_name`, `th_title`, `th_first_name`, `th_last_name` | `level_name_th`, `stage_name_th`, `title_th`, `first_name_th`, `last_name_th` | ตรงกับชื่อใน ER v3 ของ B |
+| `academic_year` SMALLINT | `academic_year` INTEGER | ตกลงร่วมกันวันที่ 13 ธ.ค. 2569 ให้ตรงกับ B ทั้งระบบ |
+| `learning_area.department_id` รอตกลง | ❌ ตัด · 🆕 `teacher_learning_area` | ทีม B ให้ใช้ `learning_area` เป็นกลุ่มสาระของทั้งระบบ `department` ใช้แบ่งฝ่ายงาน |
+| FK ไป `registry` เขียนเป็น FK ปกติ | FK จริง `ON DELETE RESTRICT` · อ่านข้อมูลผ่าน API เท่านั้น | ทีม B ให้แค่สิทธิ์ `REFERENCES` ไม่ให้ `SELECT` |
+| สถานะนักเรียน สิทธิ์ และชื่อห้องพิเศษรอตกลง | ตกลงแล้ว ดูตาราง 3.2 และกฎข้อ 5 | ทีม B รับคำขอ R-13 R-16 R-17 |
 
 ### ฉบับที่ 2 (2026-11-11) เทียบกับฉบับที่ 1
 
@@ -218,7 +252,12 @@ FK ที่ชี้ไป `registry.*` เขียนเป็น FK ปก�
 ## 6. คำถามที่ยังเปิดอยู่
 
 - **ภาคฤดูร้อน** มีไหม ถ้ามี `registry.semester.semester_no` ต้องรับ `3` และตัดสินว่านับในการคำนวณ GPA หรือไม่
-- **สถานะนักเรียน** ค่าใน `registry.student.status` ตรงกับ `studying` / `transferred` / `graduated` ที่รายงานของเราใช้หรือไม่ และมีพักการเรียน / ลาออกหรือไม่
-- **สังกัดครู** ตกลงใช้ `registry.department` และ `learning_area.department_id` หรือไม่
-- **บทบาทผู้ใช้** ครูผู้สอน / ครูฝ่ายวิชาการ map กับ `access_role` หรือ `permission` ของ B อย่างไร
-- **ชื่อห้องพิเศษ** ถ้าโรงเรียนเรียกห้องด้วยชื่อ เช่น "ห้อง EP" ต้องขอ B เพิ่มใน `registry.classroom`
+
+### ตกลงกับทีม B แล้ว
+
+ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+
+- **สถานะนักเรียน** 5 ค่า กำลังศึกษาคือ `studying` ดูตาราง 3.2 และกฎข้อ 5
+- **บทบาทผู้ใช้** `academic_teach` และ `academic_manage` อ่านจาก claim `permissions` ใน Token
+- **ชื่อห้องพิเศษ** `registry.classroom.display_name`
+- **สังกัดกลุ่มสาระของครู** เก็บใน `teacher_learning_area`

@@ -2,7 +2,9 @@
 
 > **สถานะ:** ร่าง (2026-11-03) · อ้างตารางจาก [ขอบเขต 0](00-core.md) และ [ขอบเขต 1](01-curriculum.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 2 (2026-11-11):** นักเรียน ผู้ใช้ และปีการศึกษา อ้างตารางของ Team B (`registry.*`) · `grading_policy.education_level` เปลี่ยนเป็น `education_stage_id` · **คุณลักษณะอันพึงประสงค์ใช้ของ Team C** (`care.desirable_characteristic`, `care.characteristic_evaluation` ฯลฯ) ขอบเขตนี้จึงเหลือแค่อ่าน คิดวิเคราะห์ และเขียน และตัด `student_subject_result.characteristic_level` ดู [cross-team.md](../cross-team/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c)
+> **ฉบับที่ 2 (2026-11-11):** นักเรียน ผู้ใช้ และปีการศึกษา อ้างตารางของ Team B (`registry.*`) · `grading_policy.education_level` เปลี่ยนเป็น `education_stage_id` · **คุณลักษณะอันพึงประสงค์ใช้ของ Team C** (`care.desirable_characteristic`, `care.characteristic_evaluation` ฯลฯ) ขอบเขตนี้จึงเหลือแค่อ่าน คิดวิเคราะห์ และเขียน และตัด `student_subject_result.characteristic_level` ดู [cross-team.md](../../cross-team/db/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c)
+>
+> **ฉบับที่ 3 (2026-12-13):** `grading_policy.academic_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
 ใช้ ER เดิมของระบบบันทึกคะแนน ([er-data-dictionary.md](../../term1/db-v1/grading-er/er-data-dictionary.md) หัวข้อ 5.3–5.4) เกือบทั้งหมด ไฟล์นี้แปลงเป็น PostgreSQL ผูกกับขอบเขต 0–1 และแก้จุดที่ขัดกับระบบจำลองหรือกับการตัดสินใจใหม่ ความหมายของคำและเหตุผลเบื้องหลังอยู่ใน [grading/GLOSSARY.md](../../term1/prototype/grading/GLOSSARY.md) และ [ADR 0001–0011](../../docs/adr/grading/)
 
@@ -114,7 +116,7 @@ erDiagram
     }
     grading_policy {
         INTEGER grading_policy_id PK
-        SMALLINT academic_year FK
+        INTEGER academic_year FK
         INTEGER education_stage_id FK
         NUMERIC min_attendance_percent
         NUMERIC activity_min_attendance_percent
@@ -223,7 +225,7 @@ erDiagram
         INTEGER student_id PK
     }
     registry_academic_year {
-        SMALLINT academic_year PK
+        INTEGER academic_year PK
     }
     registry_education_stage {
         INTEGER education_stage_id PK
@@ -318,7 +320,7 @@ erDiagram
 | | | UK (trait_type, item_no) | | |
 | | | CHECK (`trait_type IN ('reading_thinking')`) | | |
 
-**ฉบับที่ 2 (2026-11-11):** ตัด `characteristic` (คุณลักษณะอันพึงประสงค์ 8 ข้อ) ออก เพราะตกลงให้ Team C เป็นเจ้าของการประเมินคุณลักษณะฯ ทั้งหมด ครูผู้สอนไม่ต้องประเมินคุณลักษณะฯ รายวิชาในหน้าบันทึกคะแนนอีก ผลคุณลักษณะฯ ที่รายงานของเราต้องใช้ดึงจาก C ผ่าน API ([cross-team.md ข้อ 3](../cross-team/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c))
+**ฉบับที่ 2 (2026-11-11):** ตัด `characteristic` (คุณลักษณะอันพึงประสงค์ 8 ข้อ) ออก เพราะตกลงให้ Team C เป็นเจ้าของการประเมินคุณลักษณะฯ ทั้งหมด ครูผู้สอนไม่ต้องประเมินคุณลักษณะฯ รายวิชาในหน้าบันทึกคะแนนอีก ผลคุณลักษณะฯ ที่รายงานของเราต้องใช้ดึงจาก C ผ่าน API ([cross-team.md ข้อ 3](../../cross-team/db/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c))
 
 #### `student_trait_score` — ผลประเมินอ่าน คิดวิเคราะห์ และเขียนรายข้อ
 
@@ -341,7 +343,7 @@ erDiagram
 | ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |
 |---|---|---|---|---|
 | grading_policy_id | INTEGER | PK | N | รหัส |
-| academic_year | SMALLINT | FK → registry.academic_year | N | ปีการศึกษาที่เริ่มใช้ (ใช้ต่อไปจนมีชุดใหม่) |
+| academic_year | INTEGER | FK → registry.academic_year | N | ปีการศึกษาที่เริ่มใช้ (ใช้ต่อไปจนมีชุดใหม่) |
 | education_stage_id | INTEGER | FK → registry.education_stage | N | ม.ต้น / ม.ปลาย (เดิม `education_level` ค่า `lower_secondary` · `upper_secondary`) |
 | min_attendance_percent | NUMERIC(5,2) | | N | เวลาเรียนขั้นต่ำของวิชาหลัก ค่าเริ่มต้น `80` (ต่ำกว่านี้ = มส) |
 | activity_min_attendance_percent | NUMERIC(5,2) | | N | เวลาเข้าร่วมขั้นต่ำของชุมนุม ค่าเริ่มต้น `80` (ต่ำกว่านี้ระบบเสนอ มผ) |
@@ -539,5 +541,5 @@ erDiagram
 
 - **สอบซ่อมรายหมวด** `remedial_attempt` รองรับการซ่อมเฉพาะหมวด (เช่น ขาดสอบกลางภาค) ตามหน้ารายงาน แต่ระบบบันทึกคะแนนในระบบจำลองยังไม่มีหน้าจอนี้ ต้องยืนยันว่าการซ่อมรายหมวดเป็นงานจริงของโรงเรียน หรือเป็นแค่การแก้คะแนนช่อง ข ทีหลัง
 - **ผู้บันทึกผลสอบซ่อม** เป็นครูผู้สอนหรือฝ่ายวิชาการ และต้องผ่านการตรวจอนุมัติรอบใหม่ไหม
-- **ข้อมูลที่ทีมอื่นดึงไป** `student_subject_result`, `activity_result`, `grade_submission` ถูก Team B (ปพ.1 เลื่อนชั้น) และ Team C (ปพ.3–7) ดึงไปใช้ผ่าน API ([cross-team.md ข้อ 4](../cross-team/cross-team.md#4-ข้อมูลของเราที่ทีมอื่นดึงไปใช้)) ถ้าเปลี่ยนโครงสร้างต้องแจ้งทั้งสองทีม
+- **ข้อมูลที่ทีมอื่นดึงไป** `student_subject_result`, `activity_result`, `grade_submission` ถูก Team B (ปพ.1 เลื่อนชั้น) และ Team C (ปพ.3–7) ดึงไปใช้ผ่าน API ([cross-team.md ข้อ 4](../../cross-team/db/cross-team.md#4-ข้อมูลของเราที่ทีมอื่นดึงไปใช้)) ถ้าเปลี่ยนโครงสร้างต้องแจ้งทั้งสองทีม
 - **เกณฑ์ผ่านรายวิชา** `subject.pass_percent` (ขอบเขต 1) ซ้ำกับระดับ 1 ใน `grade_scale` (50 คะแนน) ควรใช้ค่าไหนเป็นหลัก หรือวิชาบางวิชามีเกณฑ์ผ่านต่างจากชุดเกณฑ์จริง

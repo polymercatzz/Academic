@@ -1,7 +1,7 @@
 # แผนแก้ไขรูป ER ให้ตรงกับฐานข้อมูลฉบับที่ 2
 
 > **สถานะ:** ทำเสร็จแล้ว (2026-11-11) · แก้ไฟล์ .drawio ทั้ง 6 ไฟล์และ export PNG ใหม่ตามแผนนี้ · คำถามตอบครบแล้ว (ดูท้ายไฟล์)
-> อ้างอิง: [cross-team.md](../cross-team/cross-team.md), ไฟล์ขอบเขต [00](../design/00-core.md)–[04](../design/04-attendance.md)
+> อ้างอิง: [cross-team.md](../../cross-team/db/cross-team.md), ไฟล์ขอบเขต [00](../design/00-core.md)–[04](../design/04-attendance.md)
 
 ## ทำไมต้องทำใหม่
 

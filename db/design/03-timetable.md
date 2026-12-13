@@ -2,7 +2,7 @@
 
 > **สถานะ:** ร่าง (2026-11-03) · อ้างตารางจาก [ขอบเขต 0](00-core.md) และ [ขอบเขต 1](01-curriculum.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 2 (2026-11-11):** ตัด `room` ออก ใช้ `registry.school_room` ของ Team B (B เพิ่ม `room_type`, `max_classes`, `short_name` และขอเพิ่ม `room_code`, `is_active`) · FK `room_id` ทุกตัวเปลี่ยนเป็น `school_room_id` · ห้องประจำใช้ `registry.classroom.school_room_id` แทน `classroom.home_room_id` · `unavailability_deadline` ย้ายไป `semester_setting` ([ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน)) · ดู [cross-team.md](../cross-team/cross-team.md)
+> **ฉบับที่ 2 (2026-11-11):** ตัด `room` ออก ใช้ `registry.school_room` ของ Team B (B เพิ่ม `room_type`, `max_classes`, `short_name` และขอเพิ่ม `room_code`, `is_active`) · FK `room_id` ทุกตัวเปลี่ยนเป็น `school_room_id` · ห้องประจำใช้ `registry.classroom.school_room_id` แทน `classroom.home_room_id` · `unavailability_deadline` ย้ายไป `semester_setting` ([ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน)) · ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 วิชาที่ครูสอนได้ ฉบับตารางสอน โครงสร้างเวลาของแต่ละช่วงชั้น กิจกรรมล็อกเวลา เงื่อนไขการจัด คาบที่จัด เวลาไม่ว่างของครู คำร้องขอเปลี่ยนการจัด ประวัติ และการแจ้งเตือน ศัพท์ทั้งหมดใช้ตาม [timetable/GLOSSARY.md](../../term1/prototype/timetable/GLOSSARY.md)
 
