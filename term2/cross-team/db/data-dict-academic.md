@@ -1,7 +1,7 @@
 # Data Dictionary ระบบงานวิชาการ · ทีม A (schema `academic`)
 
 > **จาก:** Team A ระบบงานวิชาการ · **ถึง:** Team B (Registry) และ Team C
-> **สร้างเมื่อ:** 2026-12-13 ด้วย `db/tools/build_data_dict.py` · **ห้ามแก้มือ** แก้ที่ `db/design/00`–`04` แล้วรันสคริปต์ใหม่
+> **สร้างเมื่อ:** 2026-12-14 ด้วย `db/tools/build_data_dict.py` · **ห้ามแก้มือ** แก้ที่ `db/design/00`–`04` แล้วรันสคริปต์ใหม่
 > **ต้นทาง:** `db/design/00-core.md` ถึง `04-attendance.md` · รูป ER อยู่ที่ `db/er/`
 
 **ทีม A มี 50 ตาราง ใน 5 กลุ่ม** · กลุ่ม 0 ข้อมูลหลัก 3 ตาราง · กลุ่ม 1 หลักสูตร 12 ตาราง · กลุ่ม 2 บันทึกคะแนน 15 ตาราง · กลุ่ม 3 ตารางสอน 17 ตาราง · กลุ่ม 4 เช็คชื่อ 3 ตาราง
@@ -485,7 +485,7 @@
 | decision |  | VARCHAR(20) | Y | NULL รอตรวจ · `approved` · `returned` ตีกลับ · `unlocked` ปลดล็อกหลังอนุมัติ |
 | decision_reason |  | TEXT | Y | **บังคับเมื่อ `returned`** |
 | decided_at |  | TIMESTAMPTZ | Y | เวลาตัดสิน |
-| is_self_review |  | BOOLEAN | N | ผู้ตรวจเป็นครูของหน่วยนั้นเอง ([ADR 0007](../../docs/adr/grading/0007-self-review-allowed-with-label.md)) ค่าเริ่มต้น `false` |
+| is_self_review |  | BOOLEAN | N | ผู้ตรวจเป็นครูของหน่วยนั้นเอง ([ADR 0007](../../../docs/adr/grading/0007-self-review-allowed-with-label.md)) ค่าเริ่มต้น `false` |
 |  | CHECK (`num_nonnulls(class_subject_id, teaching_group_id) = 1`) |  |  |  |
 |  | UK (class_subject_id, round_no) · UK (teaching_group_id, round_no) |  |  |  |
 |  | UNIQUE INDEX (class_subject_id) WHERE decision IS NULL · เช่นเดียวกันกับ teaching_group_id |  |  | รอตรวจได้ทีละ 1 รอบ |
@@ -543,7 +543,7 @@
 | field_label |  | VARCHAR(150) | N | สิ่งที่แก้ เช่น `ทดสอบย่อย 1` |
 | old_value |  | TEXT | Y | ค่าเดิม |
 | new_value |  | TEXT | Y | ค่าใหม่ |
-| reason |  | TEXT | Y | เหตุผล · บังคับเมื่อแก้การเช็คชื่อจาก ขาด เป็น มา (อย่างน้อย 10 ตัวอักษร) และเมื่อบันทึกหรือยกเลิกการปลด มส ([grading ADR 0013](../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) |
+| reason |  | TEXT | Y | เหตุผล · บังคับเมื่อแก้การเช็คชื่อจาก ขาด เป็น มา (อย่างน้อย 10 ตัวอักษร) และเมื่อบันทึกหรือยกเลิกการปลด มส ([grading ADR 0013](../../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) |
 | changed_by | FK → registry.app_user | INTEGER | N | ผู้แก้ไข |
 | changed_at |  | TIMESTAMPTZ | N | เวลา |
 |  | CHECK (`num_nonnulls(class_subject_id, teaching_group_id) = 1`) |  |  |  |

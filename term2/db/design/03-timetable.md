@@ -6,15 +6,15 @@
 
 > **ฉบับที่ 3 (2026-12-13):** คอลัมน์ครู 5 ตารางคือ `teacher_subject` `locked_activity_teacher` `teacher_condition` `timetable_entry_teacher` และ `teacher_unavailability` เปลี่ยนจาก `user_id` เป็น `employee_id` อ้าง `registry.employee` · ผู้กระทำยังอ้าง `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
 
-วิชาที่ครูสอนได้ ฉบับตารางสอน โครงสร้างเวลาของแต่ละช่วงชั้น กิจกรรมล็อกเวลา เงื่อนไขการจัด คาบที่จัด เวลาไม่ว่างของครู คำร้องขอเปลี่ยนการจัด ประวัติ และการแจ้งเตือน ศัพท์ทั้งหมดใช้ตาม [timetable/GLOSSARY.md](../../term1/prototype/timetable/GLOSSARY.md)
+วิชาที่ครูสอนได้ ฉบับตารางสอน โครงสร้างเวลาของแต่ละช่วงชั้น กิจกรรมล็อกเวลา เงื่อนไขการจัด คาบที่จัด เวลาไม่ว่างของครู คำร้องขอเปลี่ยนการจัด ประวัติ และการแจ้งเตือน ศัพท์ทั้งหมดใช้ตาม [timetable/GLOSSARY.md](../../../term1/prototype/timetable/GLOSSARY.md)
 
 ข้อตัดสินใจเดิมที่ฐานข้อมูลต้องรองรับ
-- **ฉบับเผยแพร่แก้ไม่ได้** การเปลี่ยนแปลงทุกอย่างทำผ่านฉบับร่างที่คัดลอกมา และการอนุมัติคำร้องสร้างฉบับเผยแพร่ใหม่ ([ADR 0001](../../docs/adr/timetable/0001-published-timetable-is-immutable.md))
-- **ตัดสินการซ้อนจากเวลาจริง** ไม่ใช่เลขคาบ เพราะแต่ละช่วงชั้นมีโครงสร้างเวลาต่างกัน ([ADR 0002](../../docs/adr/timetable/0002-conflict-by-clock-time.md)) ฐานข้อมูลจึงต้องเก็บเวลาเริ่ม–จบของทุกคาบ
+- **ฉบับเผยแพร่แก้ไม่ได้** การเปลี่ยนแปลงทุกอย่างทำผ่านฉบับร่างที่คัดลอกมา และการอนุมัติคำร้องสร้างฉบับเผยแพร่ใหม่ ([ADR 0001](../../../docs/adr/timetable/0001-published-timetable-is-immutable.md))
+- **ตัดสินการซ้อนจากเวลาจริง** ไม่ใช่เลขคาบ เพราะแต่ละช่วงชั้นมีโครงสร้างเวลาต่างกัน ([ADR 0002](../../../docs/adr/timetable/0002-conflict-by-clock-time.md)) ฐานข้อมูลจึงต้องเก็บเวลาเริ่ม–จบของทุกคาบ
 
 ## 1. ที่มาในระบบจำลอง
 
-ข้อมูลทั้งหมดอยู่ใน `localStorage['tt-store-v1']` รูปร่างอธิบายไว้ที่หัวไฟล์ [timetable-core.js](../../term1/prototype/timetable/timetable-core.js) seed อยู่ที่ [timetable-data.js](../../term1/prototype/timetable/timetable-data.js)
+ข้อมูลทั้งหมดอยู่ใน `localStorage['tt-store-v1']` รูปร่างอธิบายไว้ที่หัวไฟล์ [timetable-core.js](../../../term1/prototype/timetable/timetable-core.js) seed อยู่ที่ [timetable-data.js](../../../term1/prototype/timetable/timetable-data.js)
 
 | ในระบบจำลอง | ตารางในขอบเขตนี้ |
 |---|---|

@@ -15,4 +15,4 @@
 
 รูปจากเล่มรายงาน: [usecase/](usecase/) · [activity/](activity/) · [state/](state/) · [algorithm/](algorithm/) · [architecture/](architecture/) · [sitemap/](sitemap/) · [persona/](persona/)
 
-ฐานข้อมูลอยู่ที่ [db/](../db/README.md)
+ฐานข้อมูลอยู่ที่ [db/](../term2/db/README.md)

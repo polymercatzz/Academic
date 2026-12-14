@@ -12,8 +12,8 @@
 
 | ข้อมูล | ใช้ที่ | ต้นทาง |
 |---|---|---|
-| ปีการศึกษาและภาคเรียนปัจจุบัน | `AcademicLayout.currentTerm` ใน [shared/academic-layout.js](../../term1/prototype/shared/academic-layout.js), ตัวกรองปี / ภาคของทุกหน้ารายงาน, กำหนดส่งผลการเรียนใน grading | B (`registry.academic_year`, `registry.semester`) + `semester_setting` |
-| ระดับชั้น และ ม.ต้น / ม.ปลาย | ตัวกรองระดับชั้นทุกหน้า, หลักสูตรแยกตามระดับ ([curriculum-management.html](../../term1/prototype/curriculum/curriculum-management.html)), เกณฑ์การตัดสินผลแยกตามระดับ | B (`registry.education_level`, `registry.education_stage`) |
+| ปีการศึกษาและภาคเรียนปัจจุบัน | `AcademicLayout.currentTerm` ใน [shared/academic-layout.js](../../../term1/prototype/shared/academic-layout.js), ตัวกรองปี / ภาคของทุกหน้ารายงาน, กำหนดส่งผลการเรียนใน grading | B (`registry.academic_year`, `registry.semester`) + `semester_setting` |
+| ระดับชั้น และ ม.ต้น / ม.ปลาย | ตัวกรองระดับชั้นทุกหน้า, หลักสูตรแยกตามระดับ ([curriculum-management.html](../../../term1/prototype/curriculum/curriculum-management.html)), เกณฑ์การตัดสินผลแยกตามระดับ | B (`registry.education_level`, `registry.education_stage`) |
 | กลุ่มสาระ | ตัวกรองกลุ่มสาระในหน้ารายวิชาและรายงาน | `learning_area` (ของเรา) |
 | ครู | ครูผู้สอนในหลักสูตรและตารางสอน (`t01`–`t55`), ผู้ใช้ใน grading (`u1`–`u13`) | B (`registry.app_user`, `registry.employee`) |
 | นักเรียน สถานะนักเรียน | grading (`seed.js`), ตัวกรองสถานะนักเรียนในทะเบียนสะสม (กำลังศึกษา / ย้ายสถานศึกษา / สำเร็จการศึกษา) | B (`registry.student`) |
@@ -146,7 +146,7 @@ erDiagram
 | | | CHECK (`area_type IN ('learning_area', 'activity')`) | | |
 
 - ใช้จัดหมวด `subject` ตามหลักสูตรแกนกลาง ทีม B ตกลงให้ตารางนี้เป็นกลุ่มสาระของทั้งระบบ ส่วน `registry.department` ใช้แบ่งฝ่ายงานของโรงเรียน เช่น ฝ่ายทะเบียน
-- มี `activity` เพราะในระบบจำลองครูบางคนสังกัดกลุ่มกิจกรรมพัฒนาผู้เรียน (อ.สุนิสา ใน [personas.md](../../docs/personas.md)) และรายงานแยกกิจกรรมเป็นกลุ่มของตัวเอง
+- มี `activity` เพราะในระบบจำลองครูบางคนสังกัดกลุ่มกิจกรรมพัฒนาผู้เรียน (อ.สุนิสา ใน [personas.md](../../../docs/personas.md)) และรายงานแยกกิจกรรมเป็นกลุ่มของตัวเอง
 - ตัวอักษรนำหน้ารหัสวิชา (ท ค ว …) ไม่ได้เก็บเป็นรหัสกลุ่มสาระ เพราะกลุ่มภาษาต่างประเทศมีหลายตัวอักษร (อ จ ญ ฝ) เรื่องนี้อยู่ในขอบเขต 1
 - ครูสังกัดกลุ่มสาระไหนเก็บใน `teacher_learning_area` ด้านล่าง
 

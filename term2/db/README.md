@@ -2,7 +2,7 @@
 
 ออกแบบฐานข้อมูลจริงของทั้งระบบ (PostgreSQL) แทนข้อมูลจำลองที่แต่ละโมดูลมีของตัวเอง รอบนี้ทำแค่ **Data dictionary และ ER** ยังไม่มี DDL
 
-ต่อยอดจาก ER ของระบบบันทึกคะแนน ([grading/docs/er-data-dictionary.md](../term1/db-v1/grading-er/er-data-dictionary.md) ฉบับที่ 2) เมื่อขอบเขตไหนเสร็จ ให้ถือไฟล์ในโฟลเดอร์นี้เป็นหลัก
+ต่อยอดจาก ER ของระบบบันทึกคะแนน ([grading/docs/er-data-dictionary.md](../../term1/db-v1/grading-er/er-data-dictionary.md) ฉบับที่ 2) เมื่อขอบเขตไหนเสร็จ ให้ถือไฟล์ในโฟลเดอร์นี้เป็นหลัก
 
 ## ขอบเขต
 

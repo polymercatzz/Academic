@@ -1,12 +1,12 @@
 # ขอบเขต 4 — เช็คชื่อ
 
-> **สถานะ:** ร่าง (2026-11-03, เพิ่ม `fill_method` และ `ms_waiver` 2026-11-05 ตาม [ADR 0013](../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) · อ้างตารางจาก [ขอบเขต 0](00-core.md), [1](01-curriculum.md), [2](02-grading.md) และ [3](03-timetable.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
+> **สถานะ:** ร่าง (2026-11-03, เพิ่ม `fill_method` และ `ms_waiver` 2026-11-05 ตาม [ADR 0013](../../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) · อ้างตารางจาก [ขอบเขต 0](00-core.md), [1](01-curriculum.md), [2](02-grading.md) และ [3](03-timetable.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
 > **ฉบับที่ 2 (2026-11-11):** ตัด `school_holiday` ออก อ่านวันหยุดจาก `registry.school_calendar` ของ Team B · นักเรียนในห้องอ่านจาก `registry.student_class_history` (หาห้องตามวันที่) · `attendance_record` และ `v_attendance_summary` เป็นข้อมูลที่ Team C ใช้ออก ปพ. ดู [cross-team.md](../../cross-team/db/cross-team.md)
 >
 > **ฉบับที่ 3 (2026-12-13):** `academic_year` เป็น INTEGER · ระบุว่าใบลาและบัตรขออนุญาตสายอยู่นอกขอบเขต · วันหยุดใช้แถว `event_type = 'holiday'` และวันหยุดเฉพาะระดับชั้นใช้ `education_level_id` ตามที่ทีม B ตกลง · ข้อมูลของ B ในขอบเขตนี้อ่านผ่าน Internal API ใน backend ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
-การเช็คชื่อรายคาบของห้องเรียนที่สอน เวลาเรียน (%) ที่ใช้ตัดสิน มส คำนวณจากข้อมูลในขอบเขตนี้เท่านั้น ([ADR 0011](../../docs/adr/grading/0011-attendance-drives-ms-and-locks-with-submission.md))
+การเช็คชื่อรายคาบของห้องเรียนที่สอน เวลาเรียน (%) ที่ใช้ตัดสิน มส คำนวณจากข้อมูลในขอบเขตนี้เท่านั้น ([ADR 0011](../../../docs/adr/grading/0011-attendance-drives-ms-and-locks-with-submission.md))
 
 - เวลาเรียน (%) = (มา + สาย) ÷ คาบที่เช็คแล้ว · คาบที่ยังไม่เช็คไม่นับเป็นตัวหาร
 - ครูผู้สอนแก้ย้อนหลังได้จนกว่าจะส่งผลการเรียน หลังจากนั้นล็อกพร้อมคะแนน ต้องใช้คำขอปลดล็อก
@@ -21,7 +21,7 @@
 | คาบวันนี้ของครู ปุ่มเช็คชื่อ (ค่าเริ่มต้นคือมาทุกคน กด `1`–`4` = มา / สาย / ลา / ขาด) และคาบที่ยังไม่เช็คทั้งภาค | `attendance.html#/` |
 | เวลาเรียนรายห้องรายนักเรียน รายชื่อ มส และกลุ่มเสี่ยง | `attendance.html#/sections`, `/ms`, `/risk` |
 | ห้องประจำชั้น: นักเรียน × คาบของทุกวิชาในหนึ่งวัน, สรุปทั้งภาค, แจ้งเตือนนักเรียนขาดทั้งวัน | `attendance.html#/h`, `#/h/sum` |
-| สถานะ 4 แบบ และกฎล็อกเมื่อส่งผล | `ATT`, `secLocked()` ใน [attendance-core.js](../../term1/prototype/grading/assets/js/attendance-core.js) |
+| สถานะ 4 แบบ และกฎล็อกเมื่อส่งผล | `ATT`, `secLocked()` ใน [attendance-core.js](../../../term1/prototype/grading/assets/js/attendance-core.js) |
 | คาบที่เช็คแล้ว (เก็บเฉพาะคนที่ไม่ใช่ "มา") | `db.att.records['secId|date|period']` |
 
 ระบบจำลองใช้ตารางสอนจำลองของตัวเอง (`db.att.timetable`) ในฐานข้อมูลจริงใช้ `timetable_entry` จาก [ขอบเขต 3](03-timetable.md)
@@ -206,7 +206,7 @@ backend ดึงวันหยุดจาก API ของ B ฐานข้�
 | ER เดิม | ขอบเขตนี้ | เหตุผล |
 |---|---|---|
 | `HomeroomTeacher` | ฉบับที่ 1: ย้ายไปขอบเขต 0 · ฉบับที่ 2: ใช้ `registry.classroom_homeroom_teacher` ของ B | ใช้ทั้งเช็คชื่อและรายงาน |
-| `AttendanceSession` | `attendance_session` + 🆕 `class_subject_id`, `session_status`, `note` | คำนวณเวลาเรียนรายห้องเรียนที่สอนได้ข้ามฉบับตาราง · บันทึกคาบที่ไม่มีการเรียนได้ (ระบบเดิมมีสถานะ "ไม่มีการเรียนในคาบนั้น" ในหน้าตรวจสอบการเช็กชื่อ ดู [pain-points.md](../../docs/pain-points.md)) |
+| `AttendanceSession` | `attendance_session` + 🆕 `class_subject_id`, `session_status`, `note` | คำนวณเวลาเรียนรายห้องเรียนที่สอนได้ข้ามฉบับตาราง · บันทึกคาบที่ไม่มีการเรียนได้ (ระบบเดิมมีสถานะ "ไม่มีการเรียนในคาบนั้น" ในหน้าตรวจสอบการเช็กชื่อ ดู [pain-points.md](../../../docs/pain-points.md)) |
 | `AttendanceRecord` | `attendance_record` | คงเดิม เปลี่ยนเป็น BIGINT |
 | — | ฉบับที่ 1: 🆕 `school_holiday` · ฉบับที่ 2: ❌ ใช้ `registry.school_calendar` ของ B | ไม่ให้วันหยุดขึ้นเป็นคาบที่ยังไม่เช็ค · B มีปฏิทินโรงเรียนอยู่แล้ว |
 | — | 🆕 `attendance_session.fill_method` | รู้ว่าคาบไหนเป็นข้อมูลที่เติมย้อนหลัง (ADR 0013) |
@@ -215,7 +215,7 @@ backend ดึงวันหยุดจาก API ของ B ฐานข้�
 ## 7. คำถามที่ยังเปิดอยู่
 
 - **`no_class` ต้องมีใครอนุมัติไหม** ตอนนี้ครูผู้สอนบันทึกเองพร้อมเหตุผล ถ้าใช้บ่อยจะทำให้ตัวหารเล็กลงและเวลาเรียนสูงขึ้น อาจต้องให้งานวิชาการเห็นรายการนี้
-- **ครูสอนแทน** ยังไม่ทำในรอบนี้ (2026-11-05) และยังไม่ตัดสินว่าใครเช็คชื่อในคาบสอนแทน ([grading/GLOSSARY.md](../../term1/prototype/grading/GLOSSARY.md#-ยังไม่ชัดเจน)) ถ้าให้ครูสอนแทนเช็ค กฎข้อ 1 ต้องยอมรับผู้ที่ไม่อยู่ใน `timetable_entry_teacher`
+- **ครูสอนแทน** ยังไม่ทำในรอบนี้ (2026-11-05) และยังไม่ตัดสินว่าใครเช็คชื่อในคาบสอนแทน ([grading/GLOSSARY.md](../../../term1/prototype/grading/GLOSSARY.md#-ยังไม่ชัดเจน)) ถ้าให้ครูสอนแทนเช็ค กฎข้อ 1 ต้องยอมรับผู้ที่ไม่อยู่ใน `timetable_entry_teacher`
 
 ### ตกลงกับทีม B แล้ว
 

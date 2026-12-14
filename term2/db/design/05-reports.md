@@ -16,17 +16,17 @@
 
 | หน้า | ตัวเลขหลัก | view ที่ใช้ |
 |---|---|---|
-| [overview.html](../../term1/prototype/reports/overview.html) ภาพรวม | งานคะแนนค้าง ความคืบหน้าส่ง / ตรวจ / อนุมัติ สอบซ่อมค้างและเกินกำหนด ห้องเสี่ยง นักเรียนต้องติดตาม | `v_grading_progress`, `v_subject_grade_distribution`, `v_remedial_status`, `v_student_followup` |
-| [student-retake-management.html](../../term1/prototype/reports/student-retake-management.html) + รายละเอียด, [student-list-by-classroom.html](../../term1/prototype/reports/student-list-by-classroom.html) | รายการสอบซ่อมรายนักเรียน / รายวิชา / รายห้อง สถานะ รอสอบซ่อม / สอบซ่อมแล้ว / ติดตามงาน ความเร่งด่วน | `v_remedial_status` |
-| [fail-student-detail.html](../../term1/prototype/reports/fail-student-detail.html) นักเรียนต้องปรับปรุง | นักเรียนที่ได้ 0 / ร / มส ต่อห้องเรียนที่สอน ช่วงคะแนน สาเหตุหลัก ระดับความเสี่ยง | `v_fail_student` |
-| [student-score-ranking.html](../../term1/prototype/reports/student-score-ranking.html) + รายละเอียด | อันดับคะแนนรวม คะแนนตามหมวด ร้อยละที่ต่ำกว่า 50 | `v_score_ranking`, `v_category_score` |
-| [subject-results.html](../../term1/prototype/reports/subject-results.html) + รายละเอียด | จำนวนต่อระดับผลการเรียน 8 ระดับ + ร / มส / ผ / มผ, GPA เฉลี่ย, อัตราผ่าน ≥ 3, แนวโน้มเทียบภาคก่อน | `v_subject_grade_distribution` |
-| `attendance-report.html`, [teacher-attendance.html](../../term1/prototype/reports/teacher-attendance.html) | มา / สาย / ขาด / ลา รายนักเรียน ร้อยละ ใกล้ มส | `v_attendance_summary` ([ขอบเขต 4](04-attendance.md#4-ค่าที่คำนวณ-ไม่เก็บ)) |
+| [overview.html](../../../term1/prototype/reports/overview.html) ภาพรวม | งานคะแนนค้าง ความคืบหน้าส่ง / ตรวจ / อนุมัติ สอบซ่อมค้างและเกินกำหนด ห้องเสี่ยง นักเรียนต้องติดตาม | `v_grading_progress`, `v_subject_grade_distribution`, `v_remedial_status`, `v_student_followup` |
+| [student-retake-management.html](../../../term1/prototype/reports/student-retake-management.html) + รายละเอียด, [student-list-by-classroom.html](../../../term1/prototype/reports/student-list-by-classroom.html) | รายการสอบซ่อมรายนักเรียน / รายวิชา / รายห้อง สถานะ รอสอบซ่อม / สอบซ่อมแล้ว / ติดตามงาน ความเร่งด่วน | `v_remedial_status` |
+| [fail-student-detail.html](../../../term1/prototype/reports/fail-student-detail.html) นักเรียนต้องปรับปรุง | นักเรียนที่ได้ 0 / ร / มส ต่อห้องเรียนที่สอน ช่วงคะแนน สาเหตุหลัก ระดับความเสี่ยง | `v_fail_student` |
+| [student-score-ranking.html](../../../term1/prototype/reports/student-score-ranking.html) + รายละเอียด | อันดับคะแนนรวม คะแนนตามหมวด ร้อยละที่ต่ำกว่า 50 | `v_score_ranking`, `v_category_score` |
+| [subject-results.html](../../../term1/prototype/reports/subject-results.html) + รายละเอียด | จำนวนต่อระดับผลการเรียน 8 ระดับ + ร / มส / ผ / มผ, GPA เฉลี่ย, อัตราผ่าน ≥ 3, แนวโน้มเทียบภาคก่อน | `v_subject_grade_distribution` |
+| `attendance-report.html`, [teacher-attendance.html](../../../term1/prototype/reports/teacher-attendance.html) | มา / สาย / ขาด / ลา รายนักเรียน ร้อยละ ใกล้ มส | `v_attendance_summary` ([ขอบเขต 4](04-attendance.md#4-ค่าที่คำนวณ-ไม่เก็บ)) |
 | `#unable-exam` ผู้ไม่มีสิทธิ์สอบ | นักเรียน × วิชา ที่เวลาเรียนต่ำกว่าเกณฑ์ | `v_unable_exam` |
 | `#score-subject` คะแนนรายวิชา | คะแนนรวมรายวิชาของนักเรียนในห้อง ต่ำกว่า 60% คะแนนที่ยังไม่บันทึก | `v_student_result` |
 | `#average-score-year` คะแนนเฉลี่ยรายปี | คะแนนเฉลี่ยและระดับเฉลี่ยรายนักเรียน / ห้อง อันดับ สูงสุด / ต่ำสุด | `v_student_result`, `v_student_term_gpa` |
 | `#record-report` ระเบียนสะสม / GPAX | GPA รายภาค GPAX สะสมถึงปีที่เลือก หน่วยกิตลงทะเบียน / ผ่าน / ที่ยังขาดรายกลุ่มสาระ วิชาไม่ผ่าน | `fn_student_gpax()`, `v_credit_progress` |
-| ระบบเดิมที่ยังไม่มีหน้าใหม่ ([pain-points.md](../../docs/pain-points.md#รายหน้า)) | ผลสัมฤทธิ์ระดับ 3 ขึ้นไป · ประเมินพัฒนาผู้เรียน | `v_achievement_level3`, `v_student_development` |
+| ระบบเดิมที่ยังไม่มีหน้าใหม่ ([pain-points.md](../../../docs/pain-points.md#รายหน้า)) | ผลสัมฤทธิ์ระดับ 3 ขึ้นไป · ประเมินพัฒนาผู้เรียน | `v_achievement_level3`, `v_student_development` |
 
 ## 2. เกณฑ์ของหน้ารายงาน (ค่าคงที่ในแอป ไม่เก็บในฐานข้อมูล)
 
@@ -138,7 +138,7 @@ flowchart LR
 | failed_subjects | จำนวนที่ `grade_value = 0` หรือ `grade_result = 'มส'` |
 | pending_subjects | จำนวนที่ `grade_result = 'ร'` หรือยังไม่ `is_final` |
 
-GPA นับเฉพาะ `is_final` และวิชาที่มีระดับ 0–4 (รวม 0) ไม่นับ ร และวิชากิจกรรม ตรงกับ `calculateWeightedGpa()` ใน [record-report.js](../../term1/prototype/assets/academic-report/js/modules/record-report.js) · หลังสอบซ่อม `student_subject_result.grade_result` ถูกอัปเดตเป็นระดับใหม่ GPA จึงใช้ระดับหลังสอบซ่อม
+GPA นับเฉพาะ `is_final` และวิชาที่มีระดับ 0–4 (รวม 0) ไม่นับ ร และวิชากิจกรรม ตรงกับ `calculateWeightedGpa()` ใน [record-report.js](../../../term1/prototype/assets/academic-report/js/modules/record-report.js) · หลังสอบซ่อม `student_subject_result.grade_result` ถูกอัปเดตเป็นระดับใหม่ GPA จึงใช้ระดับหลังสอบซ่อม
 
 #### `fn_student_gpax(p_semester_ids INTEGER[])` — GPAX สะสม
 
@@ -211,7 +211,7 @@ function ที่คืนตาราง (student_id, gpax, registered_credits
 
 #### `v_student_development` — ผลการประเมินพัฒนาผู้เรียน
 
-ผลอ่าน คิดวิเคราะห์ และเขียน (`student_trait_score`) สรุปเป็นระดับ ดีเยี่ยม / ดี / ผ่าน / ไม่ผ่าน แบ่ง 3 ชั้นตามที่ระบบเดิมแยก (ภาพรวม → ห้อง → นักเรียน) ใน view เดียว ใช้ `GROUPING SETS` เพื่อ drill-down ได้โดยไม่ต้อง query ใหม่ (pain point P4 ใน [pain-points.md](../../docs/pain-points.md#ปัญหาที่ซ้ำกันหลายหน้า)) · **ฉบับที่ 2:** ส่วนคุณลักษณะอันพึงประสงค์ไม่อยู่ในฐานข้อมูลเรา ต้องดึงผลจาก Team C (`care.characteristic_evaluation`) ผ่าน API มารวมตอนแสดงผล view นี้จึงมีแค่อ่าน คิดวิเคราะห์ และเขียน
+ผลอ่าน คิดวิเคราะห์ และเขียน (`student_trait_score`) สรุปเป็นระดับ ดีเยี่ยม / ดี / ผ่าน / ไม่ผ่าน แบ่ง 3 ชั้นตามที่ระบบเดิมแยก (ภาพรวม → ห้อง → นักเรียน) ใน view เดียว ใช้ `GROUPING SETS` เพื่อ drill-down ได้โดยไม่ต้อง query ใหม่ (pain point P4 ใน [pain-points.md](../../../docs/pain-points.md#ปัญหาที่ซ้ำกันหลายหน้า)) · **ฉบับที่ 2:** ส่วนคุณลักษณะอันพึงประสงค์ไม่อยู่ในฐานข้อมูลเรา ต้องดึงผลจาก Team C (`care.characteristic_evaluation`) ผ่าน API มารวมตอนแสดงผล view นี้จึงมีแค่อ่าน คิดวิเคราะห์ และเขียน
 
 ## 4. กติกาการคำนวณที่ระบบจำลองยังคิดไม่ตรงกัน
 

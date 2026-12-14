@@ -6,9 +6,9 @@
 >
 > **ฉบับที่ 3 (2026-12-13):** `grading_policy.academic_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
 
-ใช้ ER เดิมของระบบบันทึกคะแนน ([er-data-dictionary.md](../../term1/db-v1/grading-er/er-data-dictionary.md) หัวข้อ 5.3–5.4) เกือบทั้งหมด ไฟล์นี้แปลงเป็น PostgreSQL ผูกกับขอบเขต 0–1 และแก้จุดที่ขัดกับระบบจำลองหรือกับการตัดสินใจใหม่ ความหมายของคำและเหตุผลเบื้องหลังอยู่ใน [grading/GLOSSARY.md](../../term1/prototype/grading/GLOSSARY.md) และ [ADR 0001–0011](../../docs/adr/grading/)
+ใช้ ER เดิมของระบบบันทึกคะแนน ([er-data-dictionary.md](../../../term1/db-v1/grading-er/er-data-dictionary.md) หัวข้อ 5.3–5.4) เกือบทั้งหมด ไฟล์นี้แปลงเป็น PostgreSQL ผูกกับขอบเขต 0–1 และแก้จุดที่ขัดกับระบบจำลองหรือกับการตัดสินใจใหม่ ความหมายของคำและเหตุผลเบื้องหลังอยู่ใน [grading/GLOSSARY.md](../../../term1/prototype/grading/GLOSSARY.md) และ [ADR 0001–0011](../../../docs/adr/grading/)
 
-**หน่วยส่งผล** มี 2 แบบ: ห้องเรียนที่สอน (`class_subject` ให้เกรด 0–4 / ร / มส) และชุมนุม (`teaching_group` ให้ ผ / มผ) ตารางที่ใช้กับทั้งสองแบบมี FK ทั้งสองตัวและบังคับว่ามีค่าได้ตัวเดียว ([ER เดิมข้อ 4.1](../../term1/db-v1/grading-er/er-data-dictionary.md#41-หน่วยส่งผลมี-2-แบบ-ใช้-fk-2-ตัว--check))
+**หน่วยส่งผล** มี 2 แบบ: ห้องเรียนที่สอน (`class_subject` ให้เกรด 0–4 / ร / มส) และชุมนุม (`teaching_group` ให้ ผ / มผ) ตารางที่ใช้กับทั้งสองแบบมี FK ทั้งสองตัวและบังคับว่ามีค่าได้ตัวเดียว ([ER เดิมข้อ 4.1](../../../term1/db-v1/grading-er/er-data-dictionary.md#41-หน่วยส่งผลมี-2-แบบ-ใช้-fk-2-ตัว--check))
 
 ```sql
 CHECK (num_nonnulls(class_subject_id, teaching_group_id) = 1)
@@ -18,15 +18,15 @@ CHECK (num_nonnulls(class_subject_id, teaching_group_id) = 1)
 
 | ข้อมูล | หน้า / ไฟล์ |
 |---|---|
-| โครงสร้างคะแนน (กลุ่ม เก็บ / กลางภาค / ปลายภาค, คะแนนเต็ม, สัดส่วน, ตัวชี้วัด) | `scores.html#/s/<id>` · `mathStructure()` ใน [data.js](../../term1/prototype/grading/assets/js/data.js) |
+| โครงสร้างคะแนน (กลุ่ม เก็บ / กลางภาค / ปลายภาค, คะแนนเต็ม, สัดส่วน, ตัวชี้วัด) | `scores.html#/s/<id>` · `mathStructure()` ใน [data.js](../../../term1/prototype/grading/assets/js/data.js) |
 | คะแนน และ ร / ข แทนคะแนน | `SPECIAL_MARKS` ใน data.js · ตารางกรอกคะแนน |
 | อ่าน คิดวิเคราะห์ และเขียน 5 ด้าน, ระดับ 0–3 (คุณลักษณะอันพึงประสงค์ `ATTRIBUTES` ย้ายไป Team C) | `RTW`, `LEVELS` ใน data.js |
 | เกณฑ์ระดับผลการเรียน 8 ระดับ, เวลาเรียนขั้นต่ำ 80% | `GRADE_SCALE`, `MIN_ATTENDANCE` · `scores.html#/criteria` |
-| สถานะห้อง ไม่มีโครงสร้าง → ร่าง → รอตรวจ → อนุมัติ | การ์ดใน `scores.html#/` · [ADR 0002](../../docs/adr/grading/0002-section-status-lifecycle.md) |
+| สถานะห้อง ไม่มีโครงสร้าง → ร่าง → รอตรวจ → อนุมัติ | การ์ดใน `scores.html#/` · [ADR 0002](../../../docs/adr/grading/0002-section-status-lifecycle.md) |
 | ส่งผล ตรวจ อนุมัติ ตีกลับ หมุดข้อสังเกต ตรวจงานตนเอง | `scores.html#/a`, `#/a/inbox`, `#/a/s/<id>` · ADR 0001, 0006, 0007 |
 | คำขอปลดล็อก | ADR 0005 |
 | ประวัติการแก้ไข | แท็บประวัติในหน้าห้องเรียนที่สอน |
-| สอบซ่อม (รายวิชา และรายประเภทคะแนน) | [student-retake-management.html](../../term1/prototype/reports/student-retake-management.html), [student-list-by-classroom.html](../../term1/prototype/reports/student-list-by-classroom.html) |
+| สอบซ่อม (รายวิชา และรายประเภทคะแนน) | [student-retake-management.html](../../../term1/prototype/reports/student-retake-management.html), [student-list-by-classroom.html](../../../term1/prototype/reports/student-list-by-classroom.html) |
 
 ## 2. ER
 
@@ -246,7 +246,7 @@ erDiagram
 | status_updated_at | TIMESTAMPTZ | | N | เวลาที่สถานะเปลี่ยนล่าสุด |
 | | | CHECK (`grading_status IN ('no_structure', 'draft', 'pending', 'approved')`) | | |
 
-ชุมนุมไม่มีโครงสร้างคะแนน จึงเริ่มที่ `draft` ส่วนห้องเรียนที่สอนเริ่มที่ `no_structure` และเปลี่ยนเป็น `draft` เมื่อตั้งโครงสร้างครบ 100% ([ADR 0002](../../docs/adr/grading/0002-section-status-lifecycle.md)) "ตีกลับ" ไม่ใช่สถานะ เป็นการกลับไป `draft` พร้อมบันทึกใน `grade_submission`
+ชุมนุมไม่มีโครงสร้างคะแนน จึงเริ่มที่ `draft` ส่วนห้องเรียนที่สอนเริ่มที่ `no_structure` และเปลี่ยนเป็น `draft` เมื่อตั้งโครงสร้างครบ 100% ([ADR 0002](../../../docs/adr/grading/0002-section-status-lifecycle.md)) "ตีกลับ" ไม่ใช่สถานะ เป็นการกลับไป `draft` พร้อมบันทึกใน `grade_submission`
 
 ### 3.2 โครงสร้างคะแนนและการบันทึก
 
@@ -306,7 +306,7 @@ erDiagram
 | | | CHECK (`score >= 0`) | | |
 | | | CHECK (`score_status IN ('scored', 'pending_work', 'absent')`) | | |
 
-ช่องที่ยังไม่กรอกไม่มีแถว ร่างที่ยังไม่กดบันทึกอยู่ฝั่งหน้าจอเท่านั้น ([ADR 0004](../../docs/adr/grading/0004-academic-sees-saved-data-live.md))
+ช่องที่ยังไม่กรอกไม่มีแถว ร่างที่ยังไม่กดบันทึกอยู่ฝั่งหน้าจอเท่านั้น ([ADR 0004](../../../docs/adr/grading/0004-academic-sees-saved-data-live.md))
 
 #### `trait_item` — รายการประเมินอ่าน คิดวิเคราะห์ และเขียน
 
@@ -437,7 +437,7 @@ erDiagram
 | decision | VARCHAR(20) | | Y | NULL รอตรวจ · `approved` · `returned` ตีกลับ · `unlocked` ปลดล็อกหลังอนุมัติ |
 | decision_reason | TEXT | | Y | **บังคับเมื่อ `returned`** |
 | decided_at | TIMESTAMPTZ | | Y | เวลาตัดสิน |
-| is_self_review | BOOLEAN | | N | ผู้ตรวจเป็นครูของหน่วยนั้นเอง ([ADR 0007](../../docs/adr/grading/0007-self-review-allowed-with-label.md)) ค่าเริ่มต้น `false` |
+| is_self_review | BOOLEAN | | N | ผู้ตรวจเป็นครูของหน่วยนั้นเอง ([ADR 0007](../../../docs/adr/grading/0007-self-review-allowed-with-label.md)) ค่าเริ่มต้น `false` |
 | | | CHECK (`num_nonnulls(class_subject_id, teaching_group_id) = 1`) | | |
 | | | UK (class_subject_id, round_no) · UK (teaching_group_id, round_no) | | |
 | | | UNIQUE INDEX (class_subject_id) WHERE decision IS NULL · เช่นเดียวกันกับ teaching_group_id | | รอตรวจได้ทีละ 1 รอบ |
@@ -492,7 +492,7 @@ erDiagram
 | field_label | VARCHAR(150) | | N | สิ่งที่แก้ เช่น `ทดสอบย่อย 1` |
 | old_value | TEXT | | Y | ค่าเดิม |
 | new_value | TEXT | | Y | ค่าใหม่ |
-| reason | TEXT | | Y | เหตุผล · บังคับเมื่อแก้การเช็คชื่อจาก ขาด เป็น มา (อย่างน้อย 10 ตัวอักษร) และเมื่อบันทึกหรือยกเลิกการปลด มส ([grading ADR 0013](../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) |
+| reason | TEXT | | Y | เหตุผล · บังคับเมื่อแก้การเช็คชื่อจาก ขาด เป็น มา (อย่างน้อย 10 ตัวอักษร) และเมื่อบันทึกหรือยกเลิกการปลด มส ([grading ADR 0013](../../../docs/adr/grading/0013-attendance-backfill-strict-edit-ms-waiver.md)) |
 | changed_by | INTEGER | FK → registry.app_user | N | ผู้แก้ไข |
 | changed_at | TIMESTAMPTZ | | N | เวลา |
 | | | CHECK (`num_nonnulls(class_subject_id, teaching_group_id) = 1`) | | |
@@ -504,12 +504,12 @@ erDiagram
 
 1. ผลรวม `assessment_category.weight_percent` ของ 1 ห้องเรียนที่สอน = 100 และผลรวม `assessment_item.weight_percent` ในหมวด = weight ของหมวด จึงจะเปลี่ยนจาก `no_structure` เป็น `draft` ได้
 2. `student_score.score` ไม่เกิน `assessment_item.max_score` และนักเรียนต้องอยู่ในห้องนั้น (`registry.student_class_history` ที่ช่วงวันที่ครอบคลุมภาคเรียน)
-3. **ผู้กรอกและแก้คะแนน** ต้องเป็นครูใน `class_subject_teacher` ของห้องนั้น เทียบด้วย `employee_id` ของผู้ใช้ที่ล็อกอินตามกฎข้อ 8 ของ[ขอบเขต 0](00-core.md) ทั้งครูหลักและครูร่วมสอน ([ขอบเขต 1](01-curriculum.md#class_subject_teacher--ครูผู้สอนของห้องเรียนที่สอน)) หรือ `teaching_group.advisor_id` สำหรับชุมนุม ฝ่ายวิชาการดูได้แต่แก้ไม่ได้ ([ADR 0001](../../docs/adr/grading/0001-academic-view-only-and-return.md))
+3. **ผู้กรอกและแก้คะแนน** ต้องเป็นครูใน `class_subject_teacher` ของห้องนั้น เทียบด้วย `employee_id` ของผู้ใช้ที่ล็อกอินตามกฎข้อ 8 ของ[ขอบเขต 0](00-core.md) ทั้งครูหลักและครูร่วมสอน ([ขอบเขต 1](01-curriculum.md#class_subject_teacher--ครูผู้สอนของห้องเรียนที่สอน)) หรือ `teaching_group.advisor_id` สำหรับชุมนุม ฝ่ายวิชาการดูได้แต่แก้ไม่ได้ ([ADR 0001](../../../docs/adr/grading/0001-academic-view-only-and-return.md))
 4. **ผู้ส่งผลและผู้ขอปลดล็อก** ต้องเป็นครูหลัก (`is_primary`) หรือครูที่ปรึกษาชุมนุม
 5. แก้ข้อมูลของหน่วยส่งผลได้เฉพาะเมื่อ `grading_status` เป็น `no_structure` หรือ `draft`
 6. การเปลี่ยนสถานะ: ส่งผล → `pending` · อนุมัติ → `approved` · ตีกลับ หรืออนุมัติคำขอปลดล็อก → `draft` ทุกครั้งต้องสร้างหรือปิด `grade_submission` ใน transaction เดียวกัน
 7. `is_self_review = true` เมื่อผู้ตรวจอยู่ใน `class_subject_teacher` ของห้องนั้น หรือเป็นครูที่ปรึกษาชุมนุม
-8. อนุมัติหลายหน่วยพร้อมกันได้เฉพาะหน่วยที่ `pending` ไม่มีคำขอปลดล็อกค้าง และ `is_self_review = false` ([ADR 0009](../../docs/adr/grading/0009-remove-automated-observations.md))
+8. อนุมัติหลายหน่วยพร้อมกันได้เฉพาะหน่วยที่ `pending` ไม่มีคำขอปลดล็อกค้าง และ `is_self_review = false` ([ADR 0009](../../../docs/adr/grading/0009-remove-automated-observations.md))
 9. ส่งผลชุมนุมได้เมื่อสมาชิกที่ `enrolled` ทุกคนมี `activity_result.result` แล้ว
 10. `grade_scale` ของชุดเกณฑ์ต้องครอบคลุม 0–100 ไม่มีช่องว่าง (EXCLUDE กันแค่การทับกัน)
 11. ผลการเรียนใช้ `grading_policy` ที่ `academic_year` มากที่สุดซึ่งไม่เกินปีของห้อง และ `education_stage_id` ตรงกับช่วงชั้นของระดับชั้นของห้อง

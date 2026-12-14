@@ -31,5 +31,5 @@
 - ให้ฝ่ายวิชาการอนุมัติการปลด มส ในระบบ: ครบกว่า แต่ยังไม่มีหน้าคำขอสำหรับเรื่องนี้ ใช้เลขที่บันทึกอนุมัติแทนไปก่อน
 
 ## ผลที่ตามมา
-- `attendance_session` ต้องมี `checked_by` และ `fill_method` และต้องมีตาราง `ms_waiver` ใน ER ([ขอบเขต 4](../../../db/design/04-attendance.md))
-- การแก้ไขการเช็คชื่อเก็บเหตุผลใน `grade_change_log.reason` ([ขอบเขต 2](../../../db/design/02-grading.md))
+- `attendance_session` ต้องมี `checked_by` และ `fill_method` และต้องมีตาราง `ms_waiver` ใน ER ([ขอบเขต 4](../../../term2/db/design/04-attendance.md))
+- การแก้ไขการเช็คชื่อเก็บเหตุผลใน `grade_change_log.reason` ([ขอบเขต 2](../../../term2/db/design/02-grading.md))

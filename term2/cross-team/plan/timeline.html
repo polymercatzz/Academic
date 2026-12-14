@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนงาน 3 ทีม · โครงงาน 2</title>
+<style>
+  :root {
+    --ink: #1f2328;
+    --muted: #656d76;
+    --line: #d0d7de;
+    --soft: #f6f8fa;
+    --b: #3b6fb6;
+    --a: #2f8a57;
+    --c: #c46a1c;
+    --s: #6e7781;
+    --meet: #8250df;
+    --due: #cf222e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Sarabun", "Leelawadee UI", "Noto Sans Thai", Tahoma, sans-serif;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  nav a { margin-right: 16px; color: var(--b); }
+  p { margin: 6px 0; }
+
+  /* legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 12px 0; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+  .sw.dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* gantt */
+  .gantt { border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+  .g-inner { min-width: 980px; }
+  .g-row { display: grid; grid-template-columns: 220px 1fr; border-bottom: 1px solid var(--line); }
+  .g-row:last-child { border-bottom: 0; }
+  .g-label { padding: 6px 10px; font-size: 13px; border-right: 1px solid var(--line); background: #fff; }
+  .g-group .g-label { font-weight: 600; background: var(--soft); }
+  .g-group { background: var(--soft); }
+  .g-track { position: relative; min-height: 30px; overflow: hidden; }
+  .g-head .g-track { height: 44px; }
+  .g-month { position: absolute; top: 2px; font-size: 12px; font-weight: 600; padding-left: 4px; border-left: 1px solid var(--line); height: 40px; }
+  .g-week { position: absolute; bottom: 2px; font-size: 11px; color: var(--muted); padding-left: 3px; }
+  .g-grid { position: absolute; top: 0; bottom: 0; border-left: 1px dashed #eaeef2; }
+  .bar {
+    position: absolute; top: 5px; height: 20px; border-radius: 3px;
+  }
+  .bar-text { position: absolute; top: 6px; font-size: 11.5px; color: var(--muted); white-space: nowrap; padding: 0 5px; }
+  .bar-text.before { transform: translateX(-100%); }
+  .bar.B { background: var(--b); }
+  .bar.A { background: var(--a); }
+  .bar.C { background: var(--c); }
+  .bar.S { background: var(--s); }
+  .bar.P { background: #e7ecf2; color: var(--ink); border: 1px solid var(--line); }
+  .mark { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; }
+  .mark.meet { background: var(--meet); top: 10px; }
+  .mark.due { background: var(--due); width: 3px; margin-left: -1px; top: 0; bottom: 0; height: auto; border-radius: 0; }
+  .today { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--ink); opacity: .35; pointer-events: none; }
+  .mark[title], .bar[title] { cursor: default; }
+
+  /* tables */
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0 4px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.who { white-space: nowrap; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; color: #fff; }
+  .tag.B { background: var(--b); } .tag.A { background: var(--a); } .tag.C { background: var(--c); } .tag.S { background: var(--s); } .tag.all { background: var(--ink); }
+
+  /* week cards */
+  .week { border: 1px solid var(--line); border-radius: 6px; margin: 14px 0; }
+  .week header { background: var(--soft); padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .week header b { font-size: 15px; }
+  .week header span { color: var(--muted); font-size: 13px; }
+  .week .body { padding: 6px 12px 10px; }
+  .week ul { margin: 4px 0; padding-left: 20px; }
+  .week li { margin: 3px 0; }
+  .done { background: #fff8e6; border-left: 3px solid #d4a72c; padding: 6px 10px; margin-top: 8px; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+
+  @media print {
+    main { max-width: none; padding: 0; }
+    .gantt { overflow: visible; }
+    h2 { break-before: page; }
+    h2:first-of-type { break-before: auto; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>แผนงาน 3 ทีม · โครงงาน 2</h1>
+  <p class="meta">ทีม A ระบบงานวิชาการ · ทีม B Registry · ทีม C Student Care · ร่าง 14 ธ.ค. 2569 · ยังไม่ได้ตกลงกับทีม B และ C · รายละเอียดอยู่ใน <a href="overall-plan.md">overall-plan.md</a></p>
+  <nav><a href="#term">ทั้งเทอม</a><a href="#december">เดือนธันวาคม</a><a href="#decide">เรื่องที่ต้องตกลงในเดือนนี้</a><a href="#meetings">วงคุยรวม</a></nav>
+
+  <!-- ============ ทั้งเทอม ============ -->
+  <h2 id="term">1. ทั้งเทอม · 14 ธ.ค. 2569 ถึง 25 เม.ย. 2570</h2>
+  <p>ระบบต้องขึ้น production ภายใน 15 มี.ค. เพื่อให้มีเวลาประเมินผลกับผู้ใช้ก่อนส่งเล่มขอสอบวันที่ 9 เม.ย. งานของทีม A และ C ในเดือนมกราคมรอ migration แรกและ API ของทีม B จึงใช้ mock จากสเปก OpenAPI ระหว่างรอ</p>
+  <div class="legend">
+    <span><i class="sw" style="background:var(--b)"></i>ทีม B</span>
+    <span><i class="sw" style="background:var(--a)"></i>ทีม A</span>
+    <span><i class="sw" style="background:var(--c)"></i>ทีม C</span>
+    <span><i class="sw" style="background:var(--s)"></i>งานร่วม</span>
+    <span><i class="sw dot" style="background:var(--meet)"></i>วงคุยรวม</span>
+    <span><i class="sw" style="background:var(--due);width:3px"></i>กำหนดส่งของวิชา</span>
+    <span><i class="sw" style="background:var(--ink);opacity:.35;width:2px"></i>วันนี้</span>
+  </div>
+  <div class="gantt"><div class="g-inner" id="gantt"></div></div>
+  <p class="note">ชี้ที่แถบหรือจุดเพื่อดูวันที่ แต่ละช่องคือหนึ่งสัปดาห์ เริ่มวันจันทร์</p>
+
+  <!-- ============ ธันวาคม ============ -->
+  <h2 id="december">2. เดือนธันวาคม รายสัปดาห์</h2>
+  <p>เป้าหมายของเดือนนี้คือตกลงเรื่องต่าง ๆ ตั้งโครง และส่งสเปก ยังไม่เริ่มเขียนฟีเจอร์ ช่วงปลายเดือนมีวันหยุดปีใหม่ เวลาทำงานจริงเหลือราว 10 วัน</p>
+
+  <section class="week">
+    <header><b>สัปดาห์ที่ 1 · จ. 14 ถึง อา. 20 ธ.ค.</b><span>เตรียมตัวและวงคุยครั้งที่ 1</span></header>
+    <div class="body">
+      <ul>
+        <li><span class="tag A">A</span> ถามอาจารย์ที่ปรึกษาว่าคณะมีเครื่องสำหรับ deploy ไหม และจะให้ใครเป็นผู้ทดลองใช้ระบบ</li>
+        <li><span class="tag A">A</span> ส่ง <a href="overall-plan.md">overall-plan.md</a> <a href="../api/academic-api-for-others.md">academic-api-for-others.md</a> และหน้านี้ให้ทีม B และ C อ่านล่วงหน้า</li>
+        <li><span class="tag B">B</span> <span class="tag C">C</span> อ่านเอกสารและเตรียมความเห็น</li>
+        <li><span class="tag all">ทุกทีม</span> <b>อา. 20 ธ.ค. วงคุยครั้งที่ 1</b>
+          <ul>
+            <li>เลือก PM และผู้ดูแลโครงสร้างร่วม</li>
+            <li>ตกลงเรื่องในหัวข้อ 3 ข้อ 1 ถึง 7 ให้ได้มากที่สุด</li>
+            <li>ไล่ P-1 ถึง P-13 ข้อไหนยังไม่จบให้ระบุคนรับไปทำ</li>
+            <li>ตั้งกลุ่มแชตรวม</li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="week">
+    <header><b>สัปดาห์ที่ 2 · จ. 21 ถึง อา. 27 ธ.ค.</b><span>ตั้งโครงและวงคุยครั้งที่ 2</span></header>
+    <div class="body">
+      <ul>
+        <li><span class="tag S">ร่วม</span> ผู้ดูแลโครงสร้างสร้าง repo กลาง โฟลเดอร์ <code>registry/</code> <code>academic/</code> <code>care/</code> <code>portal/</code> <code>infra/</code> ตั้ง CODEOWNERS ห้าม push ตรงเข้า <code>main</code> และมี <code>.env.example</code></li>
+        <li><span class="tag S">ร่วม</span> Docker Compose มี PostgreSQL Redis และ Nginx ตามเวอร์ชันที่ตกลง สร้าง schema และ role ฐานข้อมูลแยกทีม</li>
+        <li><span class="tag B">B</span> กำหนดรูปแบบ JWT ใช้ RS256 กับรายการ claim และทำ token สำหรับพัฒนาให้ทีม A และ C ใช้</li>
+        <li><span class="tag B">B</span> เริ่มเขียนสเปก OpenAPI ของ Internal API 9 รายการ</li>
+        <li><span class="tag A">A</span> ย้ายข้อตกลงข้ามทีมไปไว้ใน repo กลาง และเตรียมโครง backend กับ Alembic ของ <code>academic</code></li>
+        <li><span class="tag C">C</span> ยืนยันชนิดคีย์ ชื่อ schema <code>care</code> และตอบ Q10 เรื่องผลคุณลักษณะอันพึงประสงค์</li>
+        <li><span class="tag all">ทุกทีม</span> พ. 23 ธ.ค. รายงานในกลุ่มแชตว่าทำอะไรเสร็จ ทำอะไรต่อ และติดอะไร</li>
+        <li><span class="tag all">ทุกทีม</span> <b>อา. 27 ธ.ค. วงคุยครั้งที่ 2</b> ปิดเรื่องที่ค้างจากครั้งแรก และลองรัน compose บนเครื่องของทุกคน</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="week">
+    <header><b>สัปดาห์ที่ 3 · จ. 28 ถึง พฤ. 31 ธ.ค.</b><span>ปิดช่วงที่ 1 · มีวันหยุดปีใหม่</span></header>
+    <div class="body">
+      <ul>
+        <li><span class="tag all">ทุกทีม</span> backend ของแต่ละทีมตอบ <code>/health</code> ผ่าน Gateway</li>
+        <li><span class="tag B">B</span> โครง Portal ว่าง ๆ มี layout เมนู และหน้า login ชั่วคราว</li>
+        <li><span class="tag B">B</span> ส่งสเปก OpenAPI ของ Internal API ภายใน 31 ธ.ค.</li>
+        <li><span class="tag B">B</span> ร่าง migration ของ 10 ตารางใน <code>registry</code> ที่ทีมอื่นอ้าง FK ไป</li>
+        <li><span class="tag all">ทุกทีม</span> พฤ. 31 ธ.ค. ส่งแบบฟอร์มการให้คำปรึกษาครั้งที่ 1</li>
+      </ul>
+      <div class="done"><b>จบช่วงที่ 1 เมื่อ</b> รัน <code>docker compose up</code> แล้วเห็น Portal ว่าง backend ทั้งสามตอบ <code>/health</code> และทีม B ส่งสเปก API แล้ว</div>
+    </div>
+  </section>
+
+  <!-- ============ เรื่องที่ต้องตกลง ============ -->
+  <h2 id="decide">3. เรื่องที่ต้องตกลงในเดือนนี้</h2>
+  <p>ถ้ายังไม่ตกลงเรื่องเหล่านี้ ช่วงที่ 1 จะตั้งโครงไม่ได้ เรื่อง P-1 ถึง P-13 อยู่ใน <a href="overall-plan.md">overall-plan.md</a> หัวข้อ 4</p>
+  <table>
+    <thead><tr><th>#</th><th>เรื่อง</th><th>ข้อเสนอเบื้องต้น</th><th>ผู้รับผิดชอบ</th><th>ภายใน</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>รูปแบบ JWT</td><td>RS256 ทีม B ถือ private key อีกสองทีมตรวจด้วย public key · claim คือ <code>user_id</code> <code>employee_id</code> <code>permissions</code> · มี token สำหรับพัฒนา</td><td class="who"><span class="tag B">B</span></td><td>27 ธ.ค.</td></tr>
+      <tr><td>2</td><td>วันส่งสเปก API ของทีม B</td><td>OpenAPI ของ API 9 รายการ ยังไม่ต้องมีโค้ด</td><td class="who"><span class="tag B">B</span></td><td>31 ธ.ค.</td></tr>
+      <tr><td>3</td><td>migration แรกของ <code>registry</code></td><td>ทำเฉพาะ 10 ตารางที่ทีมอื่นอ้าง FK ไปก่อน</td><td class="who"><span class="tag B">B</span></td><td>ร่าง 31 ธ.ค. · ใช้ได้ 7 ม.ค.</td></tr>
+      <tr><td>4</td><td>การทำงานใน repo กลาง</td><td>ต้องเปิด PR · CODEOWNERS ตามโฟลเดอร์ · <code>infra/</code> ต้องมีคนจากอีกทีมรีวิว</td><td class="who"><span class="tag S">ร่วม</span></td><td>27 ธ.ค.</td></tr>
+      <tr><td>5</td><td>เวอร์ชันของเครื่องมือ</td><td>กำหนดเวอร์ชัน Python Node PostgreSQL Redis · ใช้ uv และ pnpm · ใช้ ruff และ eslint ชุดเดียวกัน</td><td class="who"><span class="tag all">ทุกทีม</span></td><td>20 ธ.ค.</td></tr>
+      <tr><td>6</td><td><code>.env</code> และรหัสลับ</td><td>มี <code>.env.example</code> · รหัสจริงเก็บนอก repo · ตกลงช่องทางแจกรหัส</td><td class="who"><span class="tag S">ร่วม</span></td><td>27 ธ.ค.</td></tr>
+      <tr><td>7</td><td>ช่องทางสื่อสารและที่บันทึกข้อตกลง</td><td>กลุ่มแชตเดียว · GitHub Issues และ Project board ใน repo กลาง</td><td class="who"><span class="tag all">ทุกทีม</span></td><td>20 ธ.ค.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>เปิดประเด็นไว้ ตัดสินในเดือนมกราคม</h3>
+  <table>
+    <thead><tr><th>#</th><th>เรื่อง</th><th>เหตุผล</th></tr></thead>
+    <tbody>
+      <tr><td>8</td><td>เจ้าของการแจ้งเตือน</td><td>ทีม A มี <code>notification</code> ทีม B มี Notification ทีม C มี <code>email_template</code> แต่ใน Portal มีกระดิ่งแจ้งเตือนแค่อันเดียว</td></tr>
+      <tr><td>9</td><td>หน้าตา Portal</td><td>ตกลงชุด component สี ตัวอักษร และ layout ร่วมกัน</td></tr>
+      <tr><td>10</td><td>ที่เก็บไฟล์</td><td>ไฟล์ PDF ของ ปพ. และไฟล์อัปโหลด เก็บใน volume หรือ MinIO</td></tr>
+      <tr><td>11</td><td>Redis และ Celery</td><td>แยกชื่อ key และคิวของแต่ละทีม</td></tr>
+      <tr><td>12</td><td>เวลาและปี</td><td>เก็บ <code>TIMESTAMPTZ</code> · วันที่ใน API เป็น ค.ศ. · <code>academic_year</code> เป็น พ.ศ.</td></tr>
+      <tr><td>13</td><td>CI</td><td>GitHub Actions ตรวจ lint รันเทสต์ และ build compose ทุก PR</td></tr>
+      <tr><td>14</td><td>รูปสถาปัตยกรรมในเล่ม</td><td>สามเล่มใช้รูปภาพรวมระบบรูปเดียวกัน</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============ วงคุย ============ -->
+  <h2 id="meetings">4. วงคุยรวม</h2>
+  <p>วันอาทิตย์ทุก 2 สัปดาห์ ครั้งละไม่เกิน 1 ชั่วโมง ช่วงรวมระบบคุยทุกสัปดาห์ ครั้งละ 30 นาที วันพุธที่ไม่มีวงคุยให้แต่ละทีมรายงานในกลุ่มแชต</p>
+  <table id="meet-table">
+    <thead><tr><th>ครั้ง</th><th>วันที่</th><th>ช่วงงาน</th><th>เรื่องหลัก</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</main>
+
+<script>
+// ---------- ข้อมูล ----------
+const RANGE_START = '2026-12-14';   // วันจันทร์
+const RANGE_END   = '2027-04-26';   // ไม่รวมวันนี้
+const TODAY       = '2026-12-14';
+
+const ROWS = [
+  { group: 'ช่วงงาน' },
+  { label: 'ช่วงที่ 1 ตกลงและตั้งโครง', bars: [['P', '2026-12-15', '2026-12-31', '1 ตกลงและตั้งโครง']] },
+  { label: 'ช่วงที่ 2 ฐานข้อมูลและ API หลัก', bars: [['P', '2027-01-01', '2027-01-31', '2 ฐานข้อมูลและ API']] },
+  { label: 'ช่วงที่ 3 ฟีเจอร์หลัก', bars: [['P', '2027-02-01', '2027-02-14', '3 ฟีเจอร์หลัก']] },
+  { label: 'ช่วงที่ 4 รวมระบบและทดสอบ', bars: [['P', '2027-02-15', '2027-03-15', '4 รวมระบบและทดสอบ']] },
+  { label: 'ช่วงที่ 5 ประเมินผลและเขียนเล่ม', bars: [['P', '2027-03-15', '2027-04-05', '5 ประเมินผลและเขียนเล่ม']] },
+  { label: 'ส่งเล่ม นำเสนอ แก้เล่ม', bars: [['P', '2027-04-06', '2027-04-25', 'ส่งเล่มและนำเสนอ']] },
+
+  { group: 'ทีม B · Registry' },
+  { label: 'JWT และสเปก OpenAPI', bars: [['B', '2026-12-21', '2026-12-31', 'JWT + สเปก API']] },
+  { label: 'migration แรก 10 ตาราง', bars: [['B', '2026-12-28', '2027-01-07', 'migration แรก']] },
+  { label: 'โครง Portal และ login', bars: [['B', '2026-12-28', '2027-01-15', 'Portal + login']] },
+  { label: 'Internal API 9 รายการ', bars: [['B', '2027-01-01', '2027-01-15', 'Internal API']] },
+  { label: 'ฟีเจอร์ของทีม B', bars: [['B', '2027-01-16', '2027-02-14', 'ฟีเจอร์ทะเบียน']] },
+  { label: 'แก้จากการทดสอบรวม', bars: [['B', '2027-02-15', '2027-03-15', 'แก้ข้อผิดพลาด']] },
+
+  { group: 'ทีม A · งานวิชาการ' },
+  { label: 'ตกลงข้อตกลงและ API', bars: [['A', '2026-12-15', '2026-12-31', 'ข้อตกลง + API ให้ทีมอื่น']] },
+  { label: 'migration ของ academic', bars: [['A', '2027-01-04', '2027-01-15', 'migration academic']] },
+  { label: 'API หลักโดยใช้ mock ของ B', bars: [['A', '2027-01-04', '2027-01-31', 'API หลัก + mock']] },
+  { label: 'Internal API ให้ทีม B และ C', bars: [['A', '2027-01-18', '2027-02-07', 'Internal API']] },
+  { label: 'หน้าเว็บใน /academic', bars: [['A', '2027-01-18', '2027-02-14', 'หน้าเว็บ']] },
+  { label: 'แก้จากการทดสอบรวม', bars: [['A', '2027-02-15', '2027-03-15', 'แก้ข้อผิดพลาด']] },
+
+  { group: 'ทีม C · Student Care' },
+  { label: 'ยืนยันชนิดคีย์และ Q10', bars: [['C', '2026-12-15', '2026-12-31', 'คีย์ + schema care']] },
+  { label: 'migration ของ care', bars: [['C', '2027-01-04', '2027-01-15', 'migration care']] },
+  { label: 'API หลักโดยใช้ mock', bars: [['C', '2027-01-04', '2027-01-31', 'API หลัก + mock']] },
+  { label: 'หน้าเว็บใน /care', bars: [['C', '2027-01-18', '2027-02-14', 'หน้าเว็บ']] },
+  { label: 'แก้จากการทดสอบรวม', bars: [['C', '2027-02-15', '2027-03-15', 'แก้ข้อผิดพลาด']] },
+
+  { group: 'งานร่วม' },
+  { label: 'repo กลาง compose Gateway', bars: [['S', '2026-12-21', '2026-12-31', 'repo + compose + Nginx']] },
+  { label: 'CI', bars: [['S', '2027-01-04', '2027-01-15', 'GitHub Actions']] },
+  { label: 'staging', bars: [['S', '2027-01-18', '2027-01-31', 'ขึ้น staging ครั้งแรก']] },
+  { label: 'QA สลับทีม', bars: [['S', '2027-02-15', '2027-03-15', 'A→B · B→C · C→A']] },
+  { label: 'เก็บค่า baseline', bars: [['S', '2027-02-15', '2027-03-07', 'baseline วิธีเดิม']] },
+  { label: 'production', bars: [['S', '2027-03-01', '2027-03-15', 'ขึ้น production']] },
+  { label: 'ผู้ใช้ทดลองและแบบสอบถาม', bars: [['S', '2027-03-15', '2027-03-31', 'ทดลองใช้ + แบบสอบถาม']] },
+
+  { group: 'วงคุยและกำหนดส่ง' },
+  { label: 'วงคุยรวม', meets: true },
+  { label: 'กำหนดส่งของวิชา', dues: true },
+];
+
+const MEETINGS = [
+  ['2026-12-20', '1', 'เลือก PM และผู้ดูแลโครงสร้าง · ตกลงเรื่อง 1 ถึง 7 · ไล่ P-1 ถึง P-13'],
+  ['2026-12-27', '1', 'ปิดเรื่องค้าง · ลองรัน compose บนเครื่องทุกคน'],
+  ['2027-01-03', '2', 'ตรวจสเปก API ของทีม B · migration แรก · อาจเลื่อนเป็นวันเสาร์หรือคุยออนไลน์'],
+  ['2027-01-17', '2', 'API ของทีม B ใช้ได้จริงไหม · ตัดสินเรื่อง 8 ถึง 14'],
+  ['2027-01-31', '2', 'ตรวจ staging · จบช่วงที่ 2'],
+  ['2027-02-14', '3', 'ตรงกับวันส่งรายงานความก้าวหน้า · อาจเลื่อนเป็นวันเสาร์หรือคุยออนไลน์'],
+  ['2027-02-21', '4', 'เริ่ม QA สลับทีม · คุย 30 นาที'],
+  ['2027-02-28', '4', 'ติดตามข้อผิดพลาด · คุย 30 นาที'],
+  ['2027-03-07', '4', 'ปิดการเก็บ baseline · คุย 30 นาที'],
+  ['2027-03-14', '4', 'ตัดสินว่าพร้อมขึ้น production · จบช่วงที่ 4'],
+  ['2027-03-28', '5', 'สรุปผลแบบสอบถาม'],
+  ['2027-04-04', '5', 'ตรวจเล่มก่อนส่ง 9 เม.ย.'],
+];
+
+const DUES = [
+  ['2026-12-31', 'แบบฟอร์มการให้คำปรึกษา ครั้งที่ 1'],
+  ['2027-01-31', 'แบบฟอร์มการให้คำปรึกษา ครั้งที่ 2'],
+  ['2027-02-14', 'รายงานความก้าวหน้า คง.102'],
+  ['2027-02-28', 'แบบฟอร์มการให้คำปรึกษา ครั้งที่ 3'],
+  ['2027-03-31', 'แบบฟอร์มการให้คำปรึกษา ครั้งที่ 4'],
+  ['2027-04-09', 'ส่งเล่มขอสอบ เล่มย่อ แบบฟอร์มการใช้ AI และโปสเตอร์'],
+  ['2027-04-21', 'นำเสนอผลงาน 21 ถึง 23 เม.ย.'],
+  ['2027-04-25', 'ส่งรายงานฉบับสมบูรณ์'],
+];
+
+// ---------- วาด ----------
+const DAY = 86400000;
+const d = s => new Date(s + 'T00:00:00');
+const t0 = d(RANGE_START), t1 = d(RANGE_END);
+const span = (t1 - t0) / DAY;
+const pct = s => ((d(s) - t0) / DAY / span * 100);
+const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thai = s => { const x = d(s); return `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear() + 543}`; };
+const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const addDays = (s, n) => iso(new Date(d(s).getTime() + n * DAY));
+
+const root = document.getElementById('gantt');
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+
+function gridLines(track) {
+  for (let w = 0; w * 7 < span; w++) {
+    const g = el('div', 'g-grid'); g.style.left = (w * 7 / span * 100) + '%'; track.appendChild(g);
+  }
+  const t = el('div', 'today'); t.style.left = pct(TODAY) + '%'; t.title = 'วันนี้ ' + thai(TODAY); track.appendChild(t);
+}
+
+// หัวตาราง
+{
+  const row = el('div', 'g-row g-head');
+  row.appendChild(el('div', 'g-label', 'สัปดาห์เริ่มวันจันทร์'));
+  const track = el('div', 'g-track');
+  let lastMonth = -1;
+  for (let w = 0; w * 7 < span; w++) {
+    const s = addDays(RANGE_START, w * 7), x = d(s);
+    const wk = el('div', 'g-week', String(x.getDate())); wk.style.left = pct(s) + '%'; track.appendChild(wk);
+    if (x.getMonth() !== lastMonth) {
+      lastMonth = x.getMonth();
+      const m = el('div', 'g-month', `${MONTHS[x.getMonth()]} ${String(x.getFullYear() + 543).slice(2)}`);
+      m.style.left = pct(s) + '%'; track.appendChild(m);
+    }
+  }
+  row.appendChild(track); root.appendChild(row);
+}
+
+for (const r of ROWS) {
+  if (r.group) {
+    const row = el('div', 'g-row g-group');
+    row.appendChild(el('div', 'g-label', r.group));
+    const track = el('div', 'g-track'); track.style.minHeight = '24px'; gridLines(track);
+    row.appendChild(track); root.appendChild(row); continue;
+  }
+  const row = el('div', 'g-row');
+  row.appendChild(el('div', 'g-label', r.label));
+  const track = el('div', 'g-track'); gridLines(track);
+  for (const [team, s, e, text] of (r.bars || [])) {
+    const b = el('div', 'bar ' + team);
+    const end = pct(addDays(e, 1));
+    b.style.left = pct(s) + '%';
+    b.style.width = (end - pct(s)) + '%';
+    b.title = `${text} · ${thai(s)} ถึง ${thai(e)}`;
+    track.appendChild(b);
+    const before = end > 66;
+    const lab = el('div', 'bar-text' + (before ? ' before' : ''), `${text} · ${d(s).getDate()} ${MONTHS[d(s).getMonth()]}–${d(e).getDate()} ${MONTHS[d(e).getMonth()]}`);
+    lab.style.left = (before ? pct(s) : end) + '%';
+    track.appendChild(lab);
+  }
+  if (r.meets) for (const [s, , topic] of MEETINGS) {
+    const m = el('div', 'mark meet'); m.style.left = pct(addDays(s, 0.5)) + '%';
+    m.title = `วงคุย ${thai(s)} · ${topic}`; track.appendChild(m);
+  }
+  if (r.dues) for (const [s, text] of DUES) {
+    const m = el('div', 'mark due'); m.style.left = pct(addDays(s, 0.5)) + '%';
+    m.title = `${thai(s)} · ${text}`; track.appendChild(m);
+  }
+  row.appendChild(track); root.appendChild(row);
+}
+
+// ตารางวงคุย
+const DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+const tb = document.querySelector('#meet-table tbody');
+MEETINGS.forEach(([s, phase, topic], i) => {
+  const tr = el('tr');
+  tr.innerHTML = `<td>${i + 1}</td><td>${DOW[d(s).getDay()]} ${thai(s)}</td><td>${phase}</td><td>${topic}</td>`;
+  tb.appendChild(tr);
+});
+</script>
+</body>
+</html>
