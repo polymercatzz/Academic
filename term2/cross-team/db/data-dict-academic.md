@@ -1,7 +1,7 @@
 # Data Dictionary ระบบงานวิชาการ · ทีม A (schema `academic`)
 
 > **จาก:** Team A ระบบงานวิชาการ · **ถึง:** Team B (Registry) และ Team C
-> **สร้างเมื่อ:** 2026-12-14 ด้วย `db/tools/build_data_dict.py` · **ห้ามแก้มือ** แก้ที่ `db/design/00`–`04` แล้วรันสคริปต์ใหม่
+> **สร้างเมื่อ:** 2026-12-15 ด้วย `db/tools/build_data_dict.py` · **ห้ามแก้มือ** แก้ที่ `db/design/00`–`04` แล้วรันสคริปต์ใหม่
 > **ต้นทาง:** `db/design/00-core.md` ถึง `04-attendance.md` · รูป ER อยู่ที่ `db/er/`
 
 **ทีม A มี 50 ตาราง ใน 5 กลุ่ม** · กลุ่ม 0 ข้อมูลหลัก 3 ตาราง · กลุ่ม 1 หลักสูตร 12 ตาราง · กลุ่ม 2 บันทึกคะแนน 15 ตาราง · กลุ่ม 3 ตารางสอน 17 ตาราง · กลุ่ม 4 เช็คชื่อ 3 ตาราง
@@ -36,9 +36,9 @@
 | 9 | 1.6 | [`curriculum_credit_requirement`](#16-curriculum_credit_requirement) | 1 หลักสูตร | หน่วยกิตขั้นต่ำตามหลักสูตร | 5 |  |
 | 10 | 1.7 | [`study_plan`](#17-study_plan) | 1 หลักสูตร | แผนการเรียน | 6 | 2 |
 | 11 | 1.8 | [`study_plan_subject`](#18-study_plan_subject) | 1 หลักสูตร | รายวิชาในแผน | 5 |  |
-| 12 | 1.9 | [`class_subject`](#19-class_subject) | 1 หลักสูตร | ห้องเรียนที่สอน (รายวิชา × ห้อง × ภาคเรียน) | 4 | 2 |
+| 12 | 1.9 | [`class_subject`](#19-class_subject) | 1 หลักสูตร | ห้องเรียนที่สอน (รายวิชา × ห้อง × ภาคเรียน) | 6 | 2 |
 | 13 | 1.10 | [`class_subject_teacher`](#110-class_subject_teacher) | 1 หลักสูตร | ครูผู้สอนของห้องเรียนที่สอน | 4 | 1 |
-| 14 | 1.11 | [`teaching_group`](#111-teaching_group) | 1 หลักสูตร | ชุมนุม | 7 | 2 |
+| 14 | 1.11 | [`teaching_group`](#111-teaching_group) | 1 หลักสูตร | ชุมนุม | 9 | 2 |
 | 15 | 1.12 | [`student_enrollment`](#112-student_enrollment) | 1 หลักสูตร | สมาชิกชุมนุม | 5 | 1 |
 | 16 | 2.1 | [`assessment_category`](#21-assessment_category) | 2 บันทึกคะแนน | หมวดคะแนนของห้องเรียนที่สอน | 8 |  |
 | 17 | 2.2 | [`assessment_item`](#22-assessment_item) | 2 บันทึกคะแนน | องค์ประกอบคะแนน (คอลัมน์ในตารางกรอกคะแนน) | 8 | 1 |
@@ -256,8 +256,11 @@
 | study_plan_subject_id | FK → study_plan_subject | INTEGER | N | รายวิชาในแผน (ได้ทั้งรายวิชาและแผน) |
 | classroom_id | FK → registry.classroom | INTEGER | N | ห้อง |
 | semester_id | FK → registry.semester | INTEGER | N | ภาคเรียน |
+| grading_status |  | VARCHAR(20) | N | `no_structure` ยังไม่ตั้งโครงสร้างคะแนน · `draft` ร่าง (บันทึกคะแนนได้) · `pending` รอตรวจ · `approved` อนุมัติแล้ว |
+| status_updated_at |  | TIMESTAMPTZ | N | เวลาที่สถานะเปลี่ยนล่าสุด |
 |  | UK (study_plan_subject_id, classroom_id, semester_id) |  |  |  |
 |  | UK (class_subject_id, classroom_id) |  |  | ให้ `timetable_entry` (ขอบเขต 3) อ้างแบบ composite FK |
+|  | CHECK (`grading_status IN ('no_structure', 'draft', 'pending', 'approved')`) |  |  |  |
 
 <a id="110-class_subject_teacher"></a>
 #### 1.10 `class_subject_teacher` — ครูผู้สอนของห้องเรียนที่สอน
@@ -283,7 +286,10 @@
 | group_name |  | VARCHAR(100) | N | ชื่อชุมนุม |
 | group_type |  | VARCHAR(20) | N | `club` ชุมนุม · `scout` ลูกเสือ-เนตรนารี · `social_service` เพื่อสังคมและสาธารณประโยชน์ |
 | capacity |  | SMALLINT | Y | จำนวนรับ |
+| grading_status |  | VARCHAR(20) | N | `no_structure` ยังไม่ตั้งโครงสร้างคะแนน · `draft` ร่าง (บันทึกคะแนนได้) · `pending` รอตรวจ · `approved` อนุมัติแล้ว |
+| status_updated_at |  | TIMESTAMPTZ | N | เวลาที่สถานะเปลี่ยนล่าสุด |
 |  | CHECK (`group_type IN ('club', 'scout', 'social_service')`) · CHECK (`capacity > 0`) |  |  |  |
+|  | CHECK (`grading_status IN ('no_structure', 'draft', 'pending', 'approved')`) |  |  |  |
 
 <a id="112-student_enrollment"></a>
 #### 1.12 `student_enrollment` — สมาชิกชุมนุม

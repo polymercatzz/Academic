@@ -5,6 +5,7 @@
 
 อ่านทุกหัวข้อ "#### `ชื่อตาราง` — คำอธิบาย" ในขอบเขต 0–4 และตาราง md แรกใต้หัวข้อ
 ซึ่งต้องมีหัวคอลัมน์ "| ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |"
+หัวข้อ "#### เพิ่มใน `ตาราง` และ `ตาราง`" คือคอลัมน์ที่ขอบเขตหลังเพิ่มให้ตารางของขอบเขตก่อน จะรวมเข้าตารางนั้น
 view และ function ในขอบเขต 5 ใส่เฉพาะชื่อกับคำอธิบาย
 """
 import collections
@@ -27,6 +28,8 @@ GROUPS = [
 HEADER = '| ฟิลด์ | ชนิดข้อมูล | คีย์ | Null | คำอธิบาย |'
 HEADING = re.compile(r'^#### `([a-z_]+)(?:\([^`]*\))?`\s*(?:—\s*(.*))?$')
 
+ADDITION = re.compile(r'^#### เพิ่มใน (.+)$')
+
 
 def clean(text):
     """ตัดเครื่องหมายที่ใช้ภายในทีม เช่น 🆕 และป้ายฉบับ ออกจากข้อความที่ส่งทีมอื่น"""
@@ -43,15 +46,18 @@ def split_row(line):
 
 
 def read_tables(path):
+    """คืน (ตารางในไฟล์, คอลัมน์ที่เพิ่มให้ตารางอื่น)"""
     lines = path.read_text(encoding='utf-8').split('\n')
     tables = []
+    additions = []
     i = 0
     while i < len(lines):
         m = HEADING.match(lines[i])
-        if not m:
+        extra = ADDITION.match(lines[i])
+        if not m and not extra:
             i += 1
             continue
-        name, desc = m.group(1), clean(m.group(2) or '')
+        name, desc = (m.group(1), clean(m.group(2) or '')) if m else (extra.group(1), '')
         j = i + 1
         while j < len(lines) and not lines[j].startswith('| ') and not lines[j].startswith('#'):
             j += 1
@@ -62,9 +68,23 @@ def read_tables(path):
         while j < len(lines) and lines[j].startswith('|'):
             rows.append(split_row(lines[j]))
             j += 1
-        tables.append({'name': name, 'desc': desc, 'rows': rows})
+        if m:
+            tables.append({'name': name, 'desc': desc, 'rows': rows})
+        else:
+            additions += [(target, rows) for target in re.findall(r'`([a-z_]+)`', name)]
         i = j
-    return tables
+    return tables, additions
+
+
+def merge_additions(tables, additions):
+    """แทรกคอลัมน์ต่อจากคอลัมน์สุดท้ายของตาราง และต่อ constraint ไว้ท้ายสุด"""
+    by_name = {t['name']: t for t in tables}
+    for target, rows in additions:
+        if target not in by_name:
+            sys.exit(f'เพิ่มคอลัมน์ให้ตาราง {target} ไม่ได้ เพราะไม่มีตารางนี้')
+        table = by_name[target]
+        both = table['rows'] + rows
+        table['rows'] = [r for r in both if r[0]] + [r for r in both if not r[0]]
 
 
 def read_views():
@@ -78,8 +98,12 @@ def read_views():
 
 def main():
     groups = []
+    additions = []
     for fname, no, title in GROUPS:
-        groups.append((no, title, fname, read_tables(DESIGN / fname)))
+        tables, extra = read_tables(DESIGN / fname)
+        groups.append((no, title, fname, tables))
+        additions += extra
+    merge_additions([t for *_, tables in groups for t in tables], additions)
     total = sum(len(t) for *_, t in groups)
     views = read_views()
 
