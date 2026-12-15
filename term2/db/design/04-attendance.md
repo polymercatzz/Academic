@@ -4,7 +4,7 @@
 >
 > **ฉบับที่ 2 (2026-11-11):** ตัด `school_holiday` ออก อ่านวันหยุดจาก `registry.school_calendar` ของ Team B · นักเรียนในห้องอ่านจาก `registry.student_class_history` (หาห้องตามวันที่) · `attendance_record` และ `v_attendance_summary` เป็นข้อมูลที่ Team C ใช้ออก ปพ. ดู [cross-team.md](../../cross-team/db/cross-team.md)
 >
-> **ฉบับที่ 3 (2026-12-13):** `academic_year` เป็น INTEGER · ระบุว่าใบลาและบัตรขออนุญาตสายอยู่นอกขอบเขต · วันหยุดใช้แถว `event_type = 'holiday'` และวันหยุดเฉพาะระดับชั้นใช้ `education_level_id` ตามที่ทีม B ตกลง · ข้อมูลของ B ในขอบเขตนี้อ่านผ่าน Internal API ใน backend ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+> **ฉบับที่ 3 (2026-12-13):** `academic_year` เป็น INTEGER · ระบุว่าใบลาและบัตรขออนุญาตสายอยู่นอกขอบเขต · วันหยุดใช้แถว `event_type = 'holiday'` และวันหยุดเฉพาะระดับชั้นใช้ `education_level_id` ตามที่ทีม B ตกลง · ข้อมูลของ B ในขอบเขตนี้อ่านผ่าน Internal API ใน backend ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 การเช็คชื่อรายคาบของห้องเรียนที่สอน เวลาเรียน (%) ที่ใช้ตัดสิน มส คำนวณจากข้อมูลในขอบเขตนี้เท่านั้น ([ADR 0011](../../../docs/adr/grading/0011-attendance-drives-ms-and-locks-with-submission.md))
 
@@ -147,7 +147,7 @@ erDiagram
 | academic_year | ปีการศึกษา |
 | event_name | ชื่อวันหยุด เช่น `วันจักรี`, `กีฬาสี` |
 | event_start_date, event_end_date | ช่วงวันหยุด ต้องกระจายเป็นรายวันตอนหาคาบที่ต้องเช็ค (`generate_series`) |
-| event_type | ใช้เฉพาะแถวที่ `event_type = 'holiday'` · ค่าทั้งหมดที่ B กำหนดคือ `exam` `activity` `holiday` `other` |
+| event_type | ใช้เฉพาะแถวที่ `event_type = 'holiday'` · ค่าทั้งหมดที่ B กำหนดคือ `exam` `activity` `holiday` `other` · วันที่งดเรียนทั้งวัน เช่น สอบ O-NET หรือกีฬาสี B ลงเป็น `holiday` |
 | education_level_id | ว่างหมายถึงวันหยุดของทั้งโรงเรียน มีค่าหมายถึงหยุดเฉพาะระดับชั้นนั้น เช่น ม.6 สอบ O-NET |
 
 backend ดึงวันหยุดจาก API ของ B ฐานข้อมูลของเราอ่านตารางนี้ตรงไม่ได้ เพราะไม่มีสิทธิ์ `SELECT`
@@ -219,6 +219,6 @@ backend ดึงวันหยุดจาก API ของ B ฐานข้�
 
 ### ตกลงกับทีม B แล้ว
 
-ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [cross-team.md](../../cross-team/db/cross-team.md)
 
 - **วันหยุดเฉพาะบางระดับ** ใช้ `registry.school_calendar.education_level_id` แถวที่ว่างใช้กับทั้งโรงเรียน ดูหัวข้อวันหยุดในหัวข้อ 3

@@ -19,15 +19,10 @@
 
 | ไฟล์ | ใช้ทำอะไร |
 |---|---|
+| [cross-team.md](db/cross-team.md) | ข้อตกลงทั้งหมด: ใครเป็นเจ้าของตารางไหน ใช้ของทีม B อะไร ข้อมูลที่ทีมอื่นดึงจากเรา คีย์หลัก และการตั้งชื่อ |
+| [pending.md](db/pending.md) | เรื่องที่ยังค้าง แยกตามทีม ใช้เปิดตอนประชุม |
 | [data-dict-academic.md](db/data-dict-academic.md) | Data dictionary รวม 50 ตารางของทีม A สำหรับส่งทีม B และ C · สร้างด้วย `db/tools/build_data_dict.py` ห้ามแก้มือ |
-| [cross-team.md](db/cross-team.md) | ข้อตกลงหลัก: ตารางที่ใช้ของทีม B แทน ตารางที่ทับกัน และข้อมูลที่ทีมอื่นดึงจากเรา |
-| [cross-team-table-ownership.md](db/cross-team-table-ownership.md) | เทียบเจ้าของตารางทั้ง 3 ทีม |
-| [cross-team-change-summary.md](db/cross-team-change-summary.md) | สรุปการแก้ฐานข้อมูลสำหรับทีม B และ C ส่งครั้งแรก 11 พ.ย. 2569 อัปเดต 15 ธ.ค. 2569 ตามข้อตกลงกับทีม B |
-| [meeting-prep-v3.md](db/meeting-prep-v3.md) | เตรียมคุยรวม DB หลังทบทวน ER v3 ของทีม B |
-| [change-list-by-team.md](db/change-list-by-team.md) | ข้อสรุปของทีม A ข้อตกลงคีย์หลัก และงานที่แต่ละทีมต้องแก้ |
-| [for-registry-team.md](db/for-registry-team.md) | เอกสารส่งทีม B: สิ่งที่ขอให้แก้ใน ER v3 และจุดที่ชนกับทีม C |
-| [reply-from-registry-2026-12-13.md](db/reply-from-registry-2026-12-13.md) | คำตอบของทีม B ต่อ `for-registry-team.md` |
-| [reply-to-registry-2026-12-13.md](db/reply-to-registry-2026-12-13.md) | คำตอบของทีม A ต่อคำตอบของทีม B: N-1 ถึง N-6 รายการ FK ที่ชี้ไป `registry` และ API ที่ต้องใช้ |
+| [archive/](db/archive/) | จดหมายโต้ตอบกับทีม B เมื่อ 13 ธ.ค. 2569 เก็บเป็นหลักฐาน ไม่แก้เนื้อหา |
 
 ## docs/ · เอกสารของทีมอื่น
 

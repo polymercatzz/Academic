@@ -4,7 +4,7 @@
 >
 > **ฉบับที่ 2 (2026-11-11):** ระดับชั้น ห้องเรียน ภาคเรียน นักเรียน และผู้ใช้ เปลี่ยนไปอ้างตารางของ Team B (`registry.*`) ตาม [cross-team.md](../../cross-team/db/cross-team.md) · ห้องรู้แผนการเรียนจาก `registry.classroom.study_program_id` ของ B แทน `classroom.study_plan_id` เดิม จึงเพิ่ม `study_plan.study_program_id` · `curriculum.education_level` เปลี่ยนเป็น `education_stage_id` · `subject` และ `curriculum_credit_requirement` เป็นข้อมูลที่ B ใช้ออก ปพ.1 และตัดสินจบ
 >
-> **ฉบับที่ 3 (2026-12-13):** `curriculum.start_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md) · `class_subject_teacher` และ `teaching_group.advisor_id` อ้าง `registry.employee` แทน `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
+> **ฉบับที่ 3 (2026-12-13):** `curriculum.start_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [cross-team.md](../../cross-team/db/cross-team.md) · `class_subject_teacher` และ `teaching_group.advisor_id` อ้าง `registry.employee` แทน `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
 
 รายวิชา หลักสูตร แผนการเรียน และสิ่งที่ได้จากการนำแผนไปใช้กับห้องในแต่ละภาค คือ **ห้องเรียนที่สอน** กับครูผู้สอน รวมถึงชุมนุม ขอบเขตนี้เป็นจุดเริ่มของทั้งการบันทึกคะแนน (ขอบเขต 2) และตารางสอน (ขอบเขต 3)
 
@@ -308,7 +308,7 @@ erDiagram
 
 > แผนของห้อง = `study_plan` ที่ `study_program_id` = `registry.classroom.study_program_id` · `education_level_id` ตรงกับห้อง · และ `curriculum_id` เป็นหลักสูตร `active` ของช่วงชั้นของระดับนั้น
 
-ห้องที่ `study_program_id` เป็น NULL หรือหาแผนไม่เจอ ถือว่ายังไม่กำหนดแผน หน้าหลักสูตรได้รายการห้องของแผนจาก `registry.classroom` ในปีที่เลือกตามเงื่อนไขเดียวกัน (ระบบจำลองเก็บห้องไว้ในแผน `plan.rooms = ['ม.1/5']`)
+ทุกห้องมี `study_program_id` เพราะ B กำหนดเป็น NOT NULL · ห้องที่หาแผนไม่เจอ ถือว่าหลักสูตรยังไม่มีแผนของประเภทนั้นในระดับชั้นนั้น หน้าหลักสูตรได้รายการห้องของแผนจาก `registry.classroom` ในปีที่เลือกตามเงื่อนไขเดียวกัน (ระบบจำลองเก็บห้องไว้ในแผน `plan.rooms = ['ม.1/5']`)
 
 ### 3.3 ห้องเรียนที่สอนและครูผู้สอน
 

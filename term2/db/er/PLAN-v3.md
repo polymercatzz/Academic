@@ -1,7 +1,7 @@
 # แผนแก้ไขรูป ER ให้ตรงกับฐานข้อมูลฉบับที่ 3
 
 > **สถานะ:** เสร็จแล้ว (2026-12-13) · รอบ 1 แก้ชื่อและชนิด · รอบ 2 แก้ตามคำตอบของทีม B
-> อ้างอิง: [change-list-by-team.md](../../cross-team/db/change-list-by-team.md) งาน A-10 · ไฟล์ขอบเขต [00](../design/00-core.md)–[05](../design/05-reports.md) · แผนฉบับก่อนอยู่ที่ [PLAN-v2.md](PLAN-v2.md)
+> อ้างอิง: [cross-team.md](../../cross-team/db/cross-team.md) · ไฟล์ขอบเขต [00](../design/00-core.md)–[05](../design/05-reports.md) · แผนฉบับก่อนอยู่ที่ [PLAN-v2.md](PLAN-v2.md)
 
 ## หลักการ
 

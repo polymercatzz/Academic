@@ -2,7 +2,7 @@
 
 > **สถานะ:** ร่าง (2026-11-03) · อ้างตารางจาก [ขอบเขต 0](00-core.md) และ [ขอบเขต 1](01-curriculum.md) · ข้อตกลงอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 2 (2026-11-11):** ตัด `room` ออก ใช้ `registry.school_room` ของ Team B (B เพิ่ม `room_type`, `max_classes`, `short_name` และขอเพิ่ม `room_code`, `is_active`) · FK `room_id` ทุกตัวเปลี่ยนเป็น `school_room_id` · ห้องประจำใช้ `registry.classroom.school_room_id` แทน `classroom.home_room_id` · `unavailability_deadline` ย้ายไป `semester_setting` ([ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน)) · ดู [cross-team.md](../../cross-team/db/cross-team.md)
+> **ฉบับที่ 2 (2026-11-11):** ตัด `room` ออก ใช้ `registry.school_room` ของ Team B (B เพิ่ม `room_type`, `max_classes`, `short_name`, `room_code`, `is_active`) · FK `room_id` ทุกตัวเปลี่ยนเป็น `school_room_id` · ห้องประจำใช้ `registry.classroom.school_room_id` แทน `classroom.home_room_id` · `unavailability_deadline` ย้ายไป `semester_setting` ([ขอบเขต 0](00-core.md#semester_setting--ค่าตั้งค่างานวิชาการของภาคเรียน)) · ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 > **ฉบับที่ 3 (2026-12-13):** คอลัมน์ครู 5 ตารางคือ `teacher_subject` `locked_activity_teacher` `teacher_condition` `timetable_entry_teacher` และ `teacher_unavailability` เปลี่ยนจาก `user_id` เป็น `employee_id` อ้าง `registry.employee` · ผู้กระทำยังอ้าง `registry.app_user` ดูกฎข้อ 8 ของ[ขอบเขต 0](00-core.md)
 
@@ -80,7 +80,7 @@ erDiagram
         VARCHAR room_type "B เพิ่ม"
         INTEGER capacity
         INTEGER building_id FK
-        SMALLINT max_classes "B เพิ่ม"
+        INTEGER max_classes "B เพิ่ม"
         BOOLEAN is_active "B เพิ่ม"
     }
     teacher_subject {
@@ -267,14 +267,14 @@ erDiagram
 | ฟิลด์ใน `registry.school_room` | ใช้ทำอะไร | หมายเหตุ |
 |---|---|---|
 | school_room_id | เป้าหมาย FK ของ `timetable_entry`, `room_unavailability`, `schedule_change_request` | |
-| room_code | รหัสห้อง เช่น `R201`, `LAB1`, `GYM` | ขอ B เพิ่ม |
+| room_code | รหัสห้อง เช่น `R201`, `LAB1`, `GYM` | B เพิ่ม |
 | name | ชื่อเต็ม เช่น `ห้องปฏิบัติการวิทยาศาสตร์ 1` | มีอยู่แล้ว |
 | short_name | ชื่อที่แสดงในช่องตาราง เช่น `Lab วิทย์ 1` | B เพิ่ม |
-| room_type | `regular` ห้องเรียนปกติ · `lab` ห้องปฏิบัติการวิทยาศาสตร์ · `computer` ห้องคอมพิวเตอร์ · `sport` โรงยิม / สนาม · `art` ห้องศิลปะ · `music` ห้องดนตรี | B เพิ่ม · ชุดค่าต้องตกลงกับ B |
+| room_type | `regular` ห้องเรียนปกติ · `lab` ห้องปฏิบัติการวิทยาศาสตร์ · `computer` ห้องคอมพิวเตอร์ · `sport` โรงยิม / สนาม · `art` ห้องศิลปะ · `music` ห้องดนตรี | B เพิ่ม · B ใส่ CHECK 6 ค่านี้แล้ว |
 | capacity | ความจุ (คน) | มีอยู่แล้ว |
 | building_id → `registry.building` | อาคาร | มีอยู่แล้ว |
 | max_classes | จำนวนห้องเรียนที่ใช้พร้อมกันได้ ค่าเริ่มต้น `1` (โรงยิม / สนามเป็น `2`) | B เพิ่ม |
-| is_active | ห้องที่ปิดใช้ไม่แสดงเป็นตัวเลือก | ขอ B เพิ่ม |
+| is_active | ห้องที่ปิดใช้ไม่แสดงเป็นตัวเลือก | B เพิ่ม |
 
 **ห้องประจำของห้องเรียน** ใช้ `registry.classroom.school_room_id` เป็นห้องเรียนเริ่มต้นตอนจัดตาราง (ฉบับที่ 1 คือ `classroom.home_room_id`)
 

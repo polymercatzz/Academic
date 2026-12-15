@@ -10,7 +10,7 @@
 
 > **ฉบับที่ 2 (2026-11-11):** ปี ภาค ระดับชั้น และห้อง อ่านจากตารางของ Team B (`registry.*`) · กำหนดส่งผลและกำหนดสอบซ่อมอ่านจาก `semester_setting` · view ในขอบเขตนี้เป็นต้นทางของข้อมูลที่ทีมอื่นดึงไปใช้ด้วย ได้แก่ Team B (`v_student_result`, `fn_student_gpax()`, `v_credit_progress`, `v_grading_progress` สำหรับ ปพ.1 ตัดสินจบ และเลื่อนชั้น) และ Team C (`v_student_result`, `v_student_term_gpa`, `v_attendance_summary` สำหรับ ปพ.3–7) ดู [cross-team.md ข้อ 4](../../cross-team/db/cross-team.md#4-ข้อมูลของเราที่ทีมอื่นดึงไปใช้) · คุณลักษณะอันพึงประสงค์ใช้ของ Team C แล้ว `v_student_development` ส่วนคุณลักษณะฯ ต้องดึงจาก C ([ข้อ 3](../../cross-team/db/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c))
 
-> **ฉบับที่ 3 (2026-12-13):** ทีม B ให้อ่านข้อมูลผ่าน Internal API เท่านั้น ฐานข้อมูลของเราไม่มีสิทธิ์ `SELECT` บน `registry.*` view และ function ในขอบเขตนี้จึงไม่ join ตารางของ B คืนเป็น id แล้ว backend เติมชื่อและตัวกรองจาก API ดูหัวข้อ 3.0 · `fn_student_gpax` รับรายการภาคเรียนแทนปี · `v_credit_progress` คิดแค่หน่วยกิตที่ได้ การเทียบเกณฑ์ทำใน backend ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+> **ฉบับที่ 3 (2026-12-13):** ทีม B ให้อ่านข้อมูลผ่าน Internal API เท่านั้น ฐานข้อมูลของเราไม่มีสิทธิ์ `SELECT` บน `registry.*` view และ function ในขอบเขตนี้จึงไม่ join ตารางของ B คืนเป็น id แล้ว backend เติมชื่อและตัวกรองจาก API ดูหัวข้อ 3.0 · `fn_student_gpax` รับรายการภาคเรียนแทนปี · `v_credit_progress` คิดแค่หน่วยกิตที่ได้ การเทียบเกณฑ์ทำใน backend ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 ## 1. ที่มาในระบบจำลอง
 

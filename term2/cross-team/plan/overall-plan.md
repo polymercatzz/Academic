@@ -8,7 +8,7 @@
 
 สามทีมส่งระบบโรงเรียนระบบเดียวที่ deploy ใช้งานได้จริง
 
-- ฐานข้อมูล PostgreSQL ตัวเดียว แยก schema `registry` `academic` `care` ตามข้อตกลงใน [change-list-by-team.md](../db/change-list-by-team.md)
+- ฐานข้อมูล PostgreSQL ตัวเดียว แยก schema `registry` `academic` `care` ตามข้อตกลงใน [cross-team.md](../db/cross-team.md)
 - backend ใช้ FastAPI กับ SQLAlchemy เหมือนกันทั้งสามทีม
 - หน้าเว็บอยู่ใน Web Portal ตัวเดียวที่ทำด้วย Next.js
 - Nginx เป็น API Gateway ตัวเดียว

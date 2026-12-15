@@ -2,7 +2,7 @@
 
 > **สถานะ:** ร่าง (2026-11-03) · **ฉบับที่ 2 (2026-11-11)** เปลี่ยนไปใช้ข้อมูลหลักของ Team B ตาม [cross-team.md](../../cross-team/db/cross-team.md) · ข้อตกลงการตั้งชื่อและชนิดข้อมูลอยู่ที่ [README.md](../README.md#ข้อตกลง)
 >
-> **ฉบับที่ 3 (2026-12-13):** ชื่อคอลัมน์ของ Team B ตรงกับ ER v3 เช่น `level_name_th` และ `first_name_th` · `academic_year` เป็น INTEGER · ตามคำตอบของทีม B วันเดียวกัน: อ่านข้อมูลของ B ผ่าน Internal API เท่านั้น · ตัด `learning_area.department_id` เพราะ B ให้ใช้ `learning_area` เป็นกลุ่มสาระแทน `department` · 🆕 `teacher_learning_area` · ค่าสถานะนักเรียน สิทธิ์ และ `display_name` ตกลงแล้ว ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+> **ฉบับที่ 3 (2026-12-13):** ชื่อคอลัมน์ของ Team B ตรงกับ ER v3 เช่น `level_name_th` และ `first_name_th` · `academic_year` เป็น INTEGER · ตามคำตอบของทีม B วันเดียวกัน: อ่านข้อมูลของ B ผ่าน Internal API เท่านั้น · ตัด `learning_area.department_id` เพราะ B ให้ใช้ `learning_area` เป็นกลุ่มสาระแทน `department` · 🆕 `teacher_learning_area` · ค่าสถานะนักเรียน สิทธิ์ และ `display_name` ตกลงแล้ว ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 ข้อมูลที่ทุกโมดูลอ้างถึง ได้แก่ ปีการศึกษา ภาคเรียน ระดับชั้น กลุ่มสาระ นักเรียน ห้องเรียน ครูประจำชั้น และผู้ใช้
 
@@ -64,7 +64,7 @@ erDiagram
     registry_semester {
         INTEGER semester_id PK
         INTEGER academic_year FK
-        SMALLINT semester_no
+        INTEGER semester_no
         DATE start_date
         DATE end_date
         BOOLEAN is_current "B เพิ่ม"
@@ -94,7 +94,7 @@ erDiagram
         INTEGER classroom_id PK
         INTEGER academic_year FK
         INTEGER education_level_id FK
-        SMALLINT room_no
+        INTEGER room_no
         VARCHAR display_name "B เพิ่ม"
         INTEGER study_program_id FK
         INTEGER school_room_id FK
@@ -103,7 +103,7 @@ erDiagram
         INTEGER student_class_history_id PK
         INTEGER student_id FK
         INTEGER classroom_id FK
-        SMALLINT class_no
+        INTEGER class_no
         DATE start_date
         DATE end_date
     }
@@ -117,6 +117,7 @@ erDiagram
         VARCHAR title_th
         VARCHAR first_name_th
         VARCHAR last_name_th
+        VARCHAR role
     }
     registry_app_user {
         INTEGER user_id PK
@@ -192,11 +193,11 @@ erDiagram
 | `registry.education_stage` (`EducationStage`) | `education_stage_id`, `stage_code` (`LOWER_SECONDARY`, `UPPER_SECONDARY`), `stage_name_th` | ม.ต้น / ม.ปลาย · แยกหลักสูตรและเกณฑ์การตัดสินผล (เดิมคอลัมน์ `grade_level.education_level`) | คอลัมน์ `education_level` |
 | `registry.student` (`Student`) | `student_id`, `student_code`, `prefix`, `first_name_th`, `last_name_th`, `status`, `status_effective_date` | ชื่อนักเรียนในทุกหน้า · `status` มี 5 ค่า คือ `studying` กำลังศึกษา `suspended` พักการเรียน `transferred` ย้ายออก `resigned` ลาออก `graduated` จบ ดูกฎข้อ 5 | `student` |
 | `registry.classroom` (`Classroom`) | `classroom_id`, `academic_year`, `education_level_id`, `room_no`, `display_name`, `study_program_id`, `school_room_id` | ห้องเรียนของปีการศึกษา · ชื่อที่แสดงใช้ `display_name` ถ้ามี ไม่มีจึงใช้ `level_name_th` + `/` + `room_no` เช่น `ม.2/1` · `study_program_id` เป็น NOT NULL ทุกห้องหาแผนการเรียนได้ · `study_program_id` ใช้หาแผนการเรียน (ขอบเขต 1) · `school_room_id` คือห้องประจำ (ขอบเขต 3) | `classroom` |
-| `registry.student_class_history` (`StudentClassHistory`) | `student_id`, `classroom_id`, `class_no`, `start_date`, `end_date` | นักเรียนในห้องและเลขที่ · **หาห้องตามวันที่** (ห้องของนักเรียน ณ วันที่ X = แถวที่ `start_date <= X` และ `end_date IS NULL OR end_date >= X`) | `student_classroom` |
+| `registry.student_class_history` (`StudentClassHistory`) | `student_id`, `classroom_id`, `class_no`, `start_date`, `end_date` | นักเรียนในห้องและเลขที่ · **หาห้องตามวันที่** (ห้องของนักเรียน ณ วันที่ X = แถวที่ `start_date <= X` และ `end_date IS NULL OR end_date >= X`) · B กันไม่ให้ช่วงวันที่ของนักเรียนคนเดียวกันซ้อนกัน จึงได้ห้องเดียวเสมอ | `student_classroom` |
 | `registry.classroom_homeroom_teacher` (`ClassroomHomeroomTeacher`) | `classroom_id`, `employee_id` | ครูประจำชั้น · หน้าเช็คชื่อและรายงานการเข้าเรียน | `homeroom_teacher` |
 | `registry.app_user` (`User`) | `user_id`, `employee_id`, `access_role`, `is_active` | เป้าหมาย FK ของผู้กระทำในทุกขอบเขต เช่น ผู้บันทึก ผู้อนุมัติ ผู้แก้ไข และผู้รับการแจ้งเตือน | `app_user` |
-| `registry.employee` (`Employees`) | `employee_id`, `title_th`, `first_name_th`, `last_name_th` | เป้าหมาย FK ของครูในฐานะบุคลากร ได้แก่ ครูผู้สอน ครูในตารางสอน ครูที่ปรึกษาชุมนุม และครูในกลุ่มสาระ · ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
-| `registry.job_detail` (`JobDetails`) + `registry.position` | `position_id`, `work_status` | ตำแหน่งและสถานะการทำงานของครู ครูที่ออกแล้วมอบหมายสอนไม่ได้ · สังกัดกลุ่มสาระเก็บใน `teacher_learning_area` ของเรา | `app_user.position`, `status` |
+| `registry.employee` (`Employees`) | `employee_id`, `title_th`, `first_name_th`, `last_name_th`, `role` (บุคลากร / ครู) | `role` ใช้กรองเฉพาะครูในตัวเลือก · เป้าหมาย FK ของครูในฐานะบุคลากร ได้แก่ ครูผู้สอน ครูในตารางสอน ครูที่ปรึกษาชุมนุม และครูในกลุ่มสาระ · ชื่อครูในทุกหน้าและรายงาน | `app_user.prefix`, `first_name`, `last_name` |
+| `registry.job_detail` (`JobDetails`) + `registry.position` | `position_id`, `work_status` | ตำแหน่งและสถานะการทำงานของครู ครูที่ออกแล้วมอบหมายสอนไม่ได้ · ครูหนึ่งคนมีแถวเดียว จึงอ่าน `work_status` ได้ตรง ๆ · สังกัดกลุ่มสาระเก็บใน `teacher_learning_area` ของเรา | `app_user.position`, `status` |
 | `registry.permission` + `registry.user_permission` | `permission_key` | สิทธิ์ `academic_teach` ครูผู้สอน และ `academic_manage` ครูฝ่ายวิชาการ · backend อ่านจาก claim `permissions` ใน Token ที่ B ออก อ้างด้วย `permission_key` ไม่ใช้ id | `role`, `user_role` |
 
 **ชนิดของ FK:** PK ของทุกทีมเป็น `INTEGER GENERATED BY DEFAULT AS IDENTITY` ตามหัวข้อ "คีย์หลัก" ใน [README.md](../README.md#ข้อตกลง) `registry.academic_year` ใช้ปี พ.ศ. เป็น PK ชนิด INTEGER FK ฝั่งเราจึงเป็น INTEGER ทั้งหมด รวมถึง `academic_year` · เดิม `grade_level_id` เป็น SMALLINT เปลี่ยนเป็น `education_level_id INTEGER`
@@ -257,7 +258,7 @@ erDiagram
 
 ### ตกลงกับทีม B แล้ว
 
-ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+ทีม B ตอบรับเมื่อ 2026-12-13 รายละเอียดอยู่ใน [cross-team.md](../../cross-team/db/cross-team.md)
 
 - **สถานะนักเรียน** 5 ค่า กำลังศึกษาคือ `studying` ดูตาราง 3.2 และกฎข้อ 5
 - **บทบาทผู้ใช้** `academic_teach` และ `academic_manage` อ่านจาก claim `permissions` ใน Token

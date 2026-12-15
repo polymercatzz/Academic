@@ -75,7 +75,7 @@
 - `db/design/00-core.md` ถึง `05-reports.md` data dictionary แยกตามขอบเขต
 - `db/er/` รูป ER
 
-ตารางในหัวข้อ N-1 คือรายการ FK ทั้งหมดที่ชี้มาที่ Registry ใช้เทียบชื่อและชนิดได้เลย · data dictionary รวม 50 ตารางของทีม A อยู่ใน [data-dict-academic.md](data-dict-academic.md)
+ตารางในหัวข้อ N-1 คือรายการ FK ทั้งหมดที่ชี้มาที่ Registry ใช้เทียบชื่อและชนิดได้เลย · data dictionary รวม 50 ตารางของทีม A อยู่ใน [data-dict-academic.md](../data-dict-academic.md)
 
 ## 3. คำถามกลับถึงทีม B
 

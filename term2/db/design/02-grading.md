@@ -4,7 +4,7 @@
 >
 > **ฉบับที่ 2 (2026-11-11):** นักเรียน ผู้ใช้ และปีการศึกษา อ้างตารางของ Team B (`registry.*`) · `grading_policy.education_level` เปลี่ยนเป็น `education_stage_id` · **คุณลักษณะอันพึงประสงค์ใช้ของ Team C** (`care.desirable_characteristic`, `care.characteristic_evaluation` ฯลฯ) ขอบเขตนี้จึงเหลือแค่อ่าน คิดวิเคราะห์ และเขียน และตัด `student_subject_result.characteristic_level` ดู [cross-team.md](../../cross-team/db/cross-team.md#3-คุณลักษณะอันพึงประสงค์ใช้ของ-team-c)
 >
-> **ฉบับที่ 3 (2026-12-13):** `grading_policy.academic_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [change-list-by-team.md](../../cross-team/db/change-list-by-team.md)
+> **ฉบับที่ 3 (2026-12-13):** `grading_policy.academic_year` และ `registry.academic_year` เป็น INTEGER ตามข้อตกลงกับ B ดู [cross-team.md](../../cross-team/db/cross-team.md)
 
 ใช้ ER เดิมของระบบบันทึกคะแนน ([er-data-dictionary.md](../../../term1/db-v1/grading-er/er-data-dictionary.md) หัวข้อ 5.3–5.4) เกือบทั้งหมด ไฟล์นี้แปลงเป็น PostgreSQL ผูกกับขอบเขต 0–1 และแก้จุดที่ขัดกับระบบจำลองหรือกับการตัดสินใจใหม่ ความหมายของคำและเหตุผลเบื้องหลังอยู่ใน [grading/GLOSSARY.md](../../../term1/prototype/grading/GLOSSARY.md) และ [ADR 0001–0011](../../../docs/adr/grading/)
 
